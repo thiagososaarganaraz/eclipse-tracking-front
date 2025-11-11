@@ -50,7 +50,7 @@ export default function Home() {
   const { isAuthenticated, user } = useAuth()
 
   // Time slots for the calendar (5 AM to 11 PM)
-  const timeSlots = Array.from({ length: 19 }, (_, i) => i + 5)
+  const timeSlots = Array.from({ length: 24 }, (_, i) => i)
 
   const updateWeekDays = (date: Date) => {
     try {

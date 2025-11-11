@@ -47,7 +47,7 @@ export function CalendarView({
     <div className="flex-1 flex flex-col animate-fade-in" style={{ animationDelay: "0.6s" }}>
       <CalendarHeader weekDays={weekDays} onPreviousWeek={onPreviousWeek} onNextWeek={onNextWeek} onToday={onToday} />
 
-      <div className="flex-1 overflow-auto p-4 bg-toggl-gray">
+      <div className="flex-1 flex flex-col p-4 bg-toggl-gray">
         <CalendarGrid
           weekDays={weekDays}
           timeSlots={timeSlots}

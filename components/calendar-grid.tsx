@@ -61,9 +61,9 @@ export function CalendarGrid({
     const startHour = startTime.getHours() + startTime.getMinutes() / 60
     const endHour = endTime.getHours() + endTime.getMinutes() / 60
 
-    // Adjust for our time slots starting at 5 AM
-    const adjustedStartHour = startHour - 5
-    const adjustedEndHour = endHour - 5
+    // Ya no se ajusta, porque la grilla empieza en 0
+    const adjustedStartHour = startHour
+    const adjustedEndHour = endHour
 
     const top = adjustedStartHour * 80 // 80px per hour
     const height = (adjustedEndHour - adjustedStartHour) * 80
@@ -145,13 +145,28 @@ export function CalendarGrid({
 
       {/* Time Grid */}
       <div className="grid grid-cols-8">
-        {/* Time Labels */}
+      {/* Time Labels */}
         <div className="text-gray-500">
-          {timeSlots.map((time, i) => (
-            <div key={i} className="h-20 border-b border-gray-100 pr-2 text-right text-xs">
-              {time > 12 ? `${time - 12} PM` : time === 12 ? "12 PM" : `${time} AM`}
-            </div>
-          ))}
+          {timeSlots.map((time, i) => {
+            // 'time' es un número de 0 a 23
+
+            // 1. Determinar AM o PM
+            const ampm = time < 12 ? "AM" : "PM";
+
+            // 2. Convertir la hora a formato 12h
+            let hour = time % 12;
+            if (hour === 0) hour = 12; // 0 (medianoche) y 12 (mediodía) se muestran como 12
+
+            // 3. Agregar el '0' inicial (ej: 9 -> "09")
+            const formattedHour = hour.toString().padStart(2, '0');
+
+            return (
+              <div key={i} className="h-20 border-b border-gray-100 pr-2 text-right text-xs">
+                {/* 4. Unir todo */}
+                {`${formattedHour}:00 ${ampm}`}
+              </div>
+            );
+          })}
         </div>
 
         {/* Days Columns */}
