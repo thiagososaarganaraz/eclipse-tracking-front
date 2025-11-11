@@ -77,7 +77,7 @@ export function MainNavigation({ isAuthenticated }: MainNavigationProps) {
                   <Icon className="h-5 w-5 mt-0.5 flex-shrink-0" />
                   <div>
                     <p className="font-medium text-sm">{item.name}</p>
-                    <p className={cn("text-xs", isActive ? "text-accent/80" : "text-gray-600")}>{item.description}</p>
+                    <p className={cn("text-xs", isActive ? "text-foreground/80" : "text-gray-600")}>{item.description}</p>
                   </div>
                 </Link>
               )
