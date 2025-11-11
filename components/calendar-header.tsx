@@ -45,7 +45,7 @@ export function CalendarHeader({ weekDays, onPreviousWeek, onNextWeek, onToday }
         <Button variant="ghost" className="px-3 py-1 rounded text-gray-600 text-sm">
           Day
         </Button>
-        <Button variant="default" className="px-3 py-1 rounded text-white text-sm bg-toggl-red hover:bg-toggl-red/90">
+        <Button variant="default" className="px-3 py-1 rounded text-white text-sm bg-accent hover:bg-accent/90">
           Week
         </Button>
         <Button variant="ghost" className="px-3 py-1 rounded text-gray-600 text-sm">

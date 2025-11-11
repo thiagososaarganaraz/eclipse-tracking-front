@@ -55,7 +55,7 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{showForgotPassword ? "Reset Password" : "Login to Snoop Tracking"}</DialogTitle>
+          <DialogTitle>{showForgotPassword ? "Reset Password" : "Login to Eclipse Tracking"}</DialogTitle>
         </DialogHeader>
 
         {error && (
@@ -96,7 +96,7 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
                 <Button
                   type="submit"
                   disabled={isLoading || !resetEmail}
-                  className="bg-toggl-red hover:bg-toggl-red/90"
+                  className="bg-accent hover:bg-accent/90"
                 >
                   {isLoading ? (
                     <>
@@ -149,7 +149,7 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
 
               <Button
                 type="submit"
-                className="w-full bg-toggl-red hover:bg-toggl-red/90"
+                className="w-full bg-accent hover:bg-accent/90"
                 disabled={isLoading || !email || !password}
               >
                 {isLoading ? (

@@ -29,7 +29,7 @@ export function UserMenu() {
   if (!isAuthenticated) {
     return (
       <>
-        <Button onClick={handleLogin} className="bg-toggl-red hover:bg-toggl-red/90">
+        <Button onClick={handleLogin} className="bg-accent hover:bg-accent/90">
           Login
         </Button>
         <LoginModal isOpen={showLoginModal} onClose={() => setShowLoginModal(false)} />
@@ -45,7 +45,7 @@ export function UserMenu() {
             {user?.avatar ? (
               <img src={user.avatar || "/placeholder.svg"} alt={user.name} className="h-10 w-10 rounded-full" />
             ) : (
-              <div className="h-10 w-10 rounded-full bg-toggl-red flex items-center justify-center text-white font-bold">
+              <div className="h-10 w-10 rounded-full bg-accent flex items-center justify-center text-white font-bold">
                 {user?.name?.charAt(0) || "U"}
               </div>
             )}

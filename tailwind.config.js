@@ -50,6 +50,10 @@ module.exports = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        /* NOTA: Se eliminó 'toggl-red' hard-codeado. 
+          Usa la clase 'bg-accent' o 'text-destructive' 
+          para mantener la consistencia del sistema de diseño.
+        */
       },
       borderRadius: {
         lg: "var(--radius)",

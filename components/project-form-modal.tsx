@@ -77,7 +77,7 @@ export function ProjectFormModal({ isOpen, onClose, onSave }: ProjectFormModalPr
           <Button variant="outline" onClick={onClose}>
             Cancel
           </Button>
-          <Button onClick={handleSave} className="bg-toggl-red hover:bg-toggl-red/90">
+          <Button onClick={handleSave} className="bg-accent hover:bg-accent/90">
             Create Project
           </Button>
         </DialogFooter>

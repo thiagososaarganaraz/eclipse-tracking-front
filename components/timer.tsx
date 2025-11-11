@@ -76,7 +76,7 @@ export function Timer({
         <div className="text-2xl font-mono font-bold text-gray-800">{elapsedTime}</div>
         <Button
           onClick={onToggleTracking}
-          className={`rounded-full w-12 h-12 p-0 ${isTracking ? "bg-toggl-red animate-pulse-red" : "bg-toggl-red hover:bg-toggl-red/90"}`}
+          className={`rounded-full w-12 h-12 p-0 ${isTracking ? "bg-accent animate-pulse-red" : "bg-accent hover:bg-accent/90"}`}
         >
           {isTracking ? <Square className="h-5 w-5" /> : <Play className="h-5 w-5 ml-0.5" />}
         </Button>

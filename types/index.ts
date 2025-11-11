@@ -5,12 +5,17 @@ export type TimeEntry = {
   endTime: Date
   description: string
   createdAt: Date
+  // updatedAt: Date
+  billable: boolean
 }
 
 export type Project = {
   id: string
   name: string
   color: string
+  billable: boolean
+  createdAt: Date
+  updatedAt: Date
 }
 
 export type TeamRole = "admin" | "manager" | "collaborator" | "viewer"

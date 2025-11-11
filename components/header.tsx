@@ -15,7 +15,7 @@ export function Header() {
     >
       <div className="flex items-center gap-4">
         <Menu className="h-6 w-6 text-gray-500" />
-        <span className="text-2xl font-bold text-toggl-red">Snoop Tracking</span>
+        <span className="text-2xl font-bold text-toggl-red">Eclipse Tracking</span>
         <div className="ml-4">
           <MainNavigation isAuthenticated={isAuthenticated} />
         </div>

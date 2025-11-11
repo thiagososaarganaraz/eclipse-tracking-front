@@ -89,9 +89,9 @@ export function CalendarGrid({
       <div className="flex flex-col items-center justify-center h-full bg-white rounded-lg border border-gray-200 shadow-sm">
         <h3 className="text-xl font-medium text-gray-800 mb-4">Login to View Your Calendar</h3>
         <p className="text-gray-600 mb-6 max-w-md text-center">
-          Track your time, manage projects, and boost your productivity with Snoop Tracking.
+          Track your time, manage projects, and boost your productivity with Eclipse Tracking.
         </p>
-        <Button onClick={onShowLoginModal} className="bg-toggl-red hover:bg-toggl-red/90">
+        <Button onClick={onShowLoginModal} className="bg-accent hover:bg-accent/90">
           Login to Get Started
         </Button>
       </div>
@@ -125,7 +125,7 @@ export function CalendarGrid({
                     className={cn(
                       "text-lg font-medium mt-1",
                       isValidDay && isSameDay(day, new Date())
-                        ? "bg-toggl-red text-white rounded-full w-8 h-8 flex items-center justify-center mx-auto"
+                        ? "bg-accent text-white rounded-full w-8 h-8 flex items-center justify-center mx-auto"
                         : "text-gray-800",
                     )}
                   >
