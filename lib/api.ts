@@ -5,16 +5,16 @@ import type { TimeEntry, Project, Team, TeamMember, Availability, Budget, Invoic
 const API_BASE_URL = "http://localhost:50308/api"
 
 // --- Tipos de la API (Backend, PascalCase) ---
-// Estos DTOs coinciden con los esquemas de Swagger
+// Estos DTOs coinciden con los esquemas de Swagger y los que creamos
 
 interface ApiProject {
   id: number
   name: string
-  client: string | null // Asumimos que 'client' existe en el back
+  client: string | null
   description: string | null
   isActive: boolean
-  createdAt: Date
-  updatedAt: Date
+  createdAt: string // C# DateTime se serializa como string
+  updatedAt: string // Asumido
 }
 
 interface ApiTimeEntry {
@@ -27,87 +27,229 @@ interface ApiTimeEntry {
   createdAt: string
 }
 
+// --- NUEVOS DTOs AÑADIDOS ---
+
+interface ApiTeam {
+  id: number
+  name: string
+  description: string | null
+  createdAt: string
+  createdByUserId: number 
+}
+
+interface ApiTeamMember {
+  id: number
+  teamId: number
+  userId: number
+  role: string
+  joinedAt: string
+  userName: string | null
+  email: string | null
+}
+
+interface ApiAvailability {
+  id: number
+  userId: number
+  date: string 
+  hoursAvailable: number
+  createdAt: string
+}
+
+interface ApiBudget {
+  id: number
+  teamId: number | null
+  projectId: number | null
+  name: string
+  amount: number
+  status: string
+  startDate: string
+  endDate: string
+  createdAt: string
+}
+
+// DTOs para POST/PUT (Create/Update)
+// Estos coinciden con los DTOs C# que creamos
+
+type ApiCreateTeamDto = {
+  name: string
+  description: string | null
+}
+
+type ApiUpdateTeamDto = {
+  name: string
+  description: string | null
+}
+
+type ApiAddTeamMemberDto = {
+  userId: number
+  role: string
+}
+
+type ApiUpdateTeamMemberDto = {
+  role: string
+}
+
+type ApiCreateAvailabilityDto = {
+  userId: number
+  date: string // ISO string
+  hoursAvailable: number
+}
+
+type ApiUpdateAvailabilityDto = {
+  hoursAvailable: number
+}
+
+type ApiCreateBudgetDto = {
+  name: string
+  teamId: number | null
+  projectId: number | null
+  amount: number
+  startDate: string // ISO string
+  endDate: string // ISO string
+}
+
+type ApiUpdateBudgetDto = {
+  name: string
+  teamId: number | null
+  projectId: number | null
+  amount: number
+  status: string
+  startDate: string // ISO string
+  endDate: string // ISO string
+}
+
+
 // --- Funciones de Mapeo (Backend <-> Frontend) ---
 
 /**
- * Mapea la respuesta de /api/Projects (PascalCase) 
- * al tipo 'Project' del frontend (camelCase, con 'color' y 'billable').
+ * Mapea /api/Projects (PascalCase) al tipo 'Project' (frontend)
  */
 function mapApiProjectToFrontend(apiProject: ApiProject): Project {
   return {
     id: apiProject.id.toString(),
     name: apiProject.name || "Sin Nombre",
-    // El backend (Swagger) no tiene 'color' o 'billable'.
-    // Usamos 'isActive' para 'billable' y un color por defecto.
-    color: apiProject.description || "#CCCCCC", // Usamos 'description' como 'color' (placeholder)
+    color: apiProject.description || "#CCCCCC",
     billable: apiProject.isActive,
-    createdAt: apiProject.createdAt,
-    updatedAt: apiProject.createdAt, // 'updatedAt' no existe en el DTO de Swagger
+    createdAt: parseISO(apiProject.createdAt),
+    updatedAt: parseISO(apiProject.createdAt), 
   }
 }
 
 /**
- * Mapea el objeto 'Project' del frontend al DTO que espera la API
- * para POST o PUT en /api/Projects.
+ * Mapea 'Project' (frontend) al DTO para POST/PUT /api/Projects
  */
 function mapFrontendProjectToApi(project: Partial<Project>): Partial<ApiProject> {
   return {
     id: project.id ? parseInt(project.id) : 0,
     name: project.name || "",
-    client: "Default Client", // 'client' es requerido por el backend (asumido)
-    description: project.color || "#CCCCCC", // Usamos 'color' como 'description'
+    client: "Default Client", // Asumido
+    description: project.color || "#CCCCCC",
     isActive: project.billable || false,
-    createdAt: project.createdAt || new Date(),
+    createdAt: (project.createdAt || new Date()).toISOString(),
   }
 }
 
 /**
- * Mapea la respuesta de /api/TimeEntries (PascalCase, workDate, hours)
- * al tipo 'TimeEntry' del frontend (camelCase, startTime, endTime).
+ * Mapea /api/TimeEntries (PascalCase) al tipo 'TimeEntry' (frontend)
  */
 function mapApiTimeEntryToFrontend(apiEntry: ApiTimeEntry): TimeEntry {
   const startDate = parseISO(apiEntry.workDate);
-  // Calcula 'endTime' sumando las 'hours' a 'workDate'
   const endDate = new Date(startDate.getTime() + (apiEntry.hours * 60 * 60 * 1000));
 
   return {
     id: apiEntry.id.toString(),
     description: apiEntry.notes || "",
     projectId: apiEntry.projectId.toString(),
-    // Asume que la API no tiene 'billable', se añade por defecto
     billable: false, 
-    startTime: new Date(apiEntry.workDate), // workDate es el inicio
-    endTime: endDate, // Calculamos el fin
-    createdAt: new Date(apiEntry.createdAt),
-    // updatedAt: new Date(apiEntry.createdAt),
+    startTime: startDate,
+    endTime: endDate, 
+    createdAt: parseISO(apiEntry.createdAt),
   }
 }
 
 /**
- * Mapea el objeto 'TimeEntry' del frontend al DTO que espera la API
- * para POST o PUT en /api/TimeEntries.
+ * Mapea 'TimeEntry' (frontend) al DTO para POST/PUT /api/TimeEntries
  */
 function mapFrontendTimeEntryToApi(entry: Partial<TimeEntry>): Partial<ApiTimeEntry> {
   const { startTime, endTime, description, projectId } = entry;
   
-  // Validar que tenemos las fechas para calcular las horas
   if (!startTime || !endTime) {
     throw new Error("Se requieren startTime y endTime para calcular las horas.");
   }
   
   const start = startTime as Date;
   const end = endTime as Date;
-  const hours = differenceInHours(end, start) || 0.1; // Calcula la diferencia
+  // .NET espera 'decimal', JS 'number' está bien
+  const hours = differenceInHours(end, start) || 0.1; 
 
   return {
     id: entry.id ? parseInt(entry.id) : 0,
     projectId: projectId ? parseInt(projectId) : 0,
-    // Asumimos que la API obtiene el UserId del Token JWT en el backend.
-    // Si la API requiere explícitamente 'userId', la firma de esta función debe cambiar.
-    workDate: formatISO(start), // 'workDate' es el 'startTime'
+    workDate: formatISO(start), // 'workDate' es 'startTime'
     hours: hours,
     notes: description || "",
   };
+}
+
+
+// --- NUEVAS FUNCIONES DE MAPEO ---
+
+// Team
+function mapApiTeamToFrontend(apiTeam: ApiTeam): Team {
+  return {
+    id: apiTeam.id.toString(),
+    name: apiTeam.name,
+    description: apiTeam.description || "",
+    createdAt: parseISO(apiTeam.createdAt),
+    createdBy: apiTeam.createdByUserId.toString(), // Asumimos que frontend 'Team' tiene createdBy: string
+  }
+}
+
+// Asumimos que el frontend 'Team' (en create) tiene 'name' y 'description'
+function mapFrontendTeamToApi(team: Partial<Team>): ApiCreateTeamDto | ApiUpdateTeamDto {
+  return {
+    name: team.name || "Sin Nombre",
+    description: team.description || null,
+  }
+}
+
+// TeamMember
+function mapApiTeamMemberToFrontend(apiMember: ApiTeamMember): TeamMember {
+  return {
+    id: apiMember.id.toString(),
+    teamId: apiMember.teamId.toString(),
+    userId: apiMember.userId.toString(),
+    role: apiMember.role,
+    joinedAt: parseISO(apiMember.joinedAt),
+    name: apiMember.userName || "Sin Nombre", // Asumimos que frontend 'TeamMember' tiene name y email
+    email: apiMember.email || "Sin Email",
+  }
+}
+
+// Availability
+function mapApiAvailabilityToFrontend(apiAvail: ApiAvailability): Availability {
+  return {
+    id: apiAvail.id.toString(),
+    teamMemberId: apiAvail.userId.toString(), // Mapeamos userId a teamMemberId
+    date: parseISO(apiAvail.date),
+    hours: apiAvail.hoursAvailable,
+    createdAt: parseISO(apiAvail.createdAt),
+  }
+}
+
+// Budget
+function mapApiBudgetToFrontend(apiBudget: ApiBudget): Budget {
+  return {
+    id: apiBudget.id.toString(),
+    name: apiBudget.name,
+    teamId: apiBudget.teamId?.toString() || undefined,
+    projectId: apiBudget.projectId?.toString() || undefined,
+    amount: apiBudget.amount,
+    status: apiBudget.status, // Asumimos que los status coinciden
+    startDate: parseISO(apiBudget.startDate),
+    endDate: parseISO(apiBudget.endDate),
+    createdAt: parseISO(apiBudget.createdAt),
+  }
 }
 
 
@@ -118,13 +260,12 @@ function mapFrontendTimeEntryToApi(entry: Partial<TimeEntry>): Partial<ApiTimeEn
  */
 async function fetchAPI<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const url = `${API_BASE_URL}${endpoint}`
-  const token = localStorage.getItem("jwtToken") // Obtener token de localStorage
+  const token = localStorage.getItem("jwtToken") 
 
   const defaultHeaders: HeadersInit = {
     "Content-Type": "application/json",
   }
 
-  // Añadir token de autorización si existe y no es un endpoint público
   if (token && !endpoint.startsWith("/Auth")) {
     defaultHeaders["Authorization"] = `Bearer ${token}`
   }
@@ -137,11 +278,8 @@ async function fetchAPI<T>(endpoint: string, options: RequestInit = {}): Promise
     },
   })
 
-  // Manejo de errores
   if (response.status === 401) {
-    // Token inválido o expirado
     localStorage.removeItem("jwtToken")
-    // Redirigir al login
     window.location.href = "/login"
     throw new Error("Sesión expirada. Por favor, inicie sesión de nuevo.")
   }
@@ -150,16 +288,13 @@ async function fetchAPI<T>(endpoint: string, options: RequestInit = {}): Promise
     let errorMessage = `API request failed with status ${response.status}`;
     try {
       const errorBody = await response.json();
-      // El backend de .NET envía errores en 'ProblemDetails'
       errorMessage = errorBody.title || errorBody.detail || errorMessage;
     } catch (e) {
-      // Si el cuerpo no es JSON, usa el texto
       errorMessage = await response.text();
     }
     throw new Error(errorMessage);
   }
 
-  // Si la respuesta es 204 No Content (común en PUT/DELETE), no intentes parsear JSON
   if (response.status === 204) {
     return {} as T;
   }
@@ -167,13 +302,10 @@ async function fetchAPI<T>(endpoint: string, options: RequestInit = {}): Promise
   return response.json() as Promise<T>
 }
 
-// --- API de Autenticación (Nuevos Endpoints) ---
-
-// (Tipos DTO importados de `types.ts` o definidos aquí si no existen)
-// Asumimos que LoginDto y CreateUserDto existen en `types.ts`
+// --- API de Autenticación (Coincide con Swagger) ---
 
 export type LoginDto = {
-  username: string; // Coincide con Swagger
+  username: string;
   password: string;
 };
 
@@ -191,7 +323,6 @@ export type AuthResponseDto = {
   id: number;
   userName: string;
   email: string;
-  // ... (otros campos de UserDto)
 };
 
 export async function login(credentials: LoginDto): Promise<AuthResponseDto> {
@@ -209,7 +340,7 @@ export async function register(userInfo: CreateUserDto): Promise<AuthResponseDto
 }
 
 
-// --- Time entries API (Adaptados) ---
+// --- Time entries API (Coincide con Swagger) ---
 
 export async function getTimeEntries(params?: {
   person?: string
@@ -218,25 +349,21 @@ export async function getTimeEntries(params?: {
   hasta?: string // to date
 }): Promise<TimeEntry[]> {
   
-  let endpoint = "/TimeEntries"; // Endpoint base de Swagger
+  let endpoint = "/TimeEntries"; 
 
-  // El Swagger solo muestra un endpoint para filtrar por proyecto
   if (params?.project) {
     endpoint = `/TimeEntries/Project/${params.project}`;
   } 
-  // Nota: Los filtros 'person', 'desde' y 'hasta' no están en el Swagger
-  // pero los mantenemos por si se añaden al backend.
-  // Si necesitas implementarlos ahora, tendrías que modificar el backend.
-
+  // TODO: Implementar filtros 'person', 'desde', 'hasta' en backend si es necesario
+  
   const apiEntries = await fetchAPI<ApiTimeEntry[]>(endpoint);
   return apiEntries.map(mapApiTimeEntryToFrontend);
 }
 
-export async function createTimeEntry(entry: Omit<TimeEntry, "id" | "createdAt" | "updatedAt" | "billable" | "updatedAt" | "endTime"> & { endTime: string }): Promise<TimeEntry> {
-  // Asumimos que 'userId' se extrae del JWT en el backend.
-  const apiEntry = entry;
+export async function createTimeEntry(entry: Omit<TimeEntry, "id" | "createdAt" | "updatedAt" | "billable" | "endTime"> & { endTime: Date }): Promise<TimeEntry> {
+  const apiEntry = mapFrontendTimeEntryToApi(entry);
   
-  const createdApiEntry = await fetchAPI<ApiTimeEntry>("/TimeEntries", { // Endpoint de Swagger
+  const createdApiEntry = await fetchAPI<ApiTimeEntry>("/TimeEntries", { 
     method: "POST",
     body: JSON.stringify(apiEntry),
   });
@@ -247,37 +374,36 @@ export async function createTimeEntry(entry: Omit<TimeEntry, "id" | "createdAt" 
 export async function updateTimeEntry(id: string, entry: Partial<TimeEntry>): Promise<TimeEntry> {
   const apiEntry = mapFrontendTimeEntryToApi(entry);
   
-  // Swagger devuelve 200 OK (no 204) en PUT, pero no retorna contenido.
-  await fetchAPI<ApiTimeEntry>(`/TimeEntries/${id}`, { // Endpoint de Swagger
+  // El PUT de TimeEntries devuelve 200 OK (según Swagger) pero sin contenido
+  await fetchAPI<void>(`/TimeEntries/${id}`, { 
     method: "PUT",
-    body: JSON.stringify({ ...apiEntry, id: parseInt(id) }), // Aseguramos que el ID vaya en el cuerpo
+    body: JSON.stringify({ ...apiEntry, id: parseInt(id) }),
   });
 
-  // Como el PUT no retorna el objeto, retornamos el objeto actualizado del frontend
+  // Retornamos el objeto actualizado del frontend
   const updatedEntry = { 
-    ...entry, 
+    ...(await getTimeEntries()), // Volvemos a pedir todo, o...
+    ...entry, // ...confiamos en el objeto parcial (más rápido)
     id, 
-    updatedAt: new Date().toISOString() 
+    updatedAt: new Date()
   } as TimeEntry;
   
   return updatedEntry;
 }
 
 export async function deleteTimeEntry(id: string): Promise<void> {
-  // Swagger devuelve 200 OK
-  return fetchAPI<void>(`/TimeEntries/${id}`, { // Endpoint de Swagger
+  return fetchAPI<void>(`/TimeEntries/${id}`, { 
     method: "DELETE",
   });
 }
 
-// --- Projects API (Adaptados) ---
+// --- Projects API (Coincide con Swagger) ---
 
 export async function getProjects(): Promise<Project[]> {
-  const apiProjects = await fetchAPI<ApiProject[]>("/Projects"); // Endpoint de Swagger
+  const apiProjects = await fetchAPI<ApiProject[]>("/Projects"); 
   return apiProjects.map(mapApiProjectToFrontend);
 }
 
-// (Asumimos que el 'Project' de Omit<> es el tipo del frontend)
 export async function createProject(project: Omit<Project, "id" | "createdAt" | "updatedAt">): Promise<Project> {
   const apiProject = mapFrontendProjectToApi(project);
   
@@ -292,10 +418,10 @@ export async function createProject(project: Omit<Project, "id" | "createdAt" | 
 export async function updateProject(id: string, project: Partial<Project>): Promise<Project> {
     const apiProject = mapFrontendProjectToApi(project);
     
-    // Swagger devuelve 204 No Content
+    // El PUT de Projects devuelve 204 No Content
     await fetchAPI<void>(`/Projects/${id}`, {
         method: "PUT",
-        body: JSON.stringify({ ...apiProject, id: parseInt(id) }) // PUT requiere el ID
+        body: JSON.stringify({ ...apiProject, id: parseInt(id) }) 
     });
     
     // Como PUT no devuelve contenido, retornamos el objeto actualizado
@@ -303,160 +429,207 @@ export async function updateProject(id: string, project: Partial<Project>): Prom
 }
 
 export async function deleteProject(id: string): Promise<void> {
-    // Swagger devuelve 204 No Content
     return fetchAPI<void>(`/Projects/${id}`, {
         method: "DELETE",
     });
 }
 
 
-// --- Endpoints No Definidos en el Swagger (Se mantienen como estaban) ---
-// (Estos usarán el nuevo API_BASE_URL y el helper fetchAPI con JWT)
+// --- (INICIO) Endpoints NUEVOS (actualizados) ---
+// Estas funciones ahora llaman a los controladores .NET que creamos
 
 // Teams API
 export async function getTeams(): Promise<Team[]> {
-  return fetchAPI<Team[]>("/teams")
+  const apiTeams = await fetchAPI<ApiTeam[]>("/Teams"); // Ruta actualizada
+  return apiTeams.map(mapApiTeamToFrontend);
 }
 
 export async function getTeam(id: string): Promise<Team> {
-  return fetchAPI<Team>(`/teams/${id}`)
+  const apiTeam = await fetchAPI<ApiTeam>(`/Teams/${id}`); // Ruta actualizada
+  return mapApiTeamToFrontend(apiTeam);
 }
 
+// Asumimos que frontend 'Team' tiene 'name' y 'description'
 export async function createTeam(team: Omit<Team, "id" | "createdAt" | "createdBy">): Promise<Team> {
-  return fetchAPI<Team>("/teams", {
-    method: "POST",
-    body: JSON.stringify(team),
-  })
+  const apiDto = mapFrontendTeamToApi(team) as ApiCreateTeamDto;
+  
+  const createdApiTeam = await fetchAPI<ApiTeam>("/Teams", { // Ruta actualizada
+    method: "POST",
+    body: JSON.stringify(apiDto),
+  });
+  return mapApiTeamToFrontend(createdApiTeam);
 }
 
 export async function updateTeam(id: string, team: Partial<Team>): Promise<Team> {
-  return fetchAPI<Team>(`/teams/${id}`, {
-    method: "PUT",
-    body: JSON.stringify(team),
-  })
+  const apiDto = mapFrontendTeamToApi(team) as ApiUpdateTeamDto;
+  
+  // El PUT de Teams devuelve 204 No Content
+  await fetchAPI<void>(`/Teams/${id}`, { // Ruta actualizada
+    method: "PUT",
+    body: JSON.stringify(apiDto),
+  });
+  // Retornamos el objeto actualizado
+  return { ...team, id } as Team;
 }
 
 export async function deleteTeam(id: string): Promise<void> {
-  return fetchAPI<void>(`/teams/${id}`, {
-    method: "DELETE",
-  })
+  return fetchAPI<void>(`/Teams/${id}`, { // Ruta actualizada
+    method: "DELETE",
+  });
 }
 
 // Team Members API
-export async function addTeamMember(teamId: string, member: Omit<TeamMember, "id" | "joinedAt">): Promise<TeamMember> {
-  return fetchAPI<TeamMember>(`/teams/${teamId}/members`, {
-    method: "POST",
-    body: JSON.stringify(member),
-  })
+// Asumimos que frontend 'TeamMember' tiene 'userId' (como string) y 'role'
+type AddMemberArgs = {
+  userId: string;
+  role: string;
+}
+
+export async function addTeamMember(teamId: string, member: AddMemberArgs): Promise<TeamMember> {
+  // Mapeamos al DTO que espera el backend
+  const apiDto: ApiAddTeamMemberDto = {
+    userId: parseInt(member.userId),
+    role: member.role
+  };
+  
+  const newApiMember = await fetchAPI<ApiTeamMember>(`/Teams/${teamId}/members`, { // Ruta actualizada
+    method: "POST",
+    body: JSON.stringify(apiDto),
+  });
+  return mapApiTeamMemberToFrontend(newApiMember);
 }
 
 export async function removeTeamMember(teamId: string, memberId: string): Promise<void> {
-  return fetchAPI<void>(`/teams/${teamId}/members/${memberId}`, {
-    method: "DELETE",
-  })
+  return fetchAPI<void>(`/Teams/${teamId}/members/${memberId}`, { // Ruta actualizada
+    method: "DELETE",
+  });
 }
 
+// Asumimos que el frontend 'TeamMember' tiene 'role'
 export async function updateTeamMember(
-  teamId: string,
-  memberId: string,
-  member: Partial<TeamMember>,
+  teamId: string,
+  memberId: string,
+  member: Partial<TeamMember>,
 ): Promise<TeamMember> {
-  return fetchAPI<TeamMember>(`/teams/${teamId}/members/${memberId}`, {
-    method: "PUT",
-  	body: JSON.stringify(member),
-  })
+  // Mapeamos al DTO que espera el backend
+  const apiDto: ApiUpdateTeamMemberDto = {
+    role: member.role || "Member" // Debe enviar un rol
+  };
+
+  const updatedApiMember = await fetchAPI<ApiTeamMember>(`/Teams/${teamId}/members/${memberId}`, { // Ruta actualizada
+    method: "PUT",
+    body: JSON.stringify(apiDto),
+  });
+  return mapApiTeamMemberToFrontend(updatedApiMember);
 }
 
 // Availability API
 export async function getAvailability(params?: {
-  teamMemberId?: string
-  startDate?: string
-  endDate?: string
+  teamMemberId?: string
+  startDate?: string
+  endDate?: string
 }): Promise<Availability[]> {
-  const queryParams = new URLSearchParams()
+  const queryParams = new URLSearchParams()
 
-  if (params?.teamMemberId) queryParams.append("teamMemberId", params.teamMemberId)
-  if (params?.startDate) queryParams.append("startDate", params.startDate)
-  if (params?.endDate) queryParams.append("endDate", params.endDate)
+  // Los nombres de los params coinciden con el DTO C#
+  if (params?.teamMemberId) queryParams.append("teamMemberId", params.teamMemberId)
+  if (params?.startDate) queryParams.append("startDate", params.startDate)
+  if (params?.endDate) queryParams.append("endDate", params.endDate)
 
-  const queryString = queryParams.toString()
-  const endpoint = `/availability${queryString ? `?${queryString}` : ""}`
+  const queryString = queryParams.toString()
+  const endpoint = `/Availability${queryString ? `?${queryString}` : ""}` // Ruta actualizada
 
-  return fetchAPI<Availability[]>(endpoint)
+  const apiAvailabilities = await fetchAPI<ApiAvailability[]>(endpoint);
+  return apiAvailabilities.map(mapApiAvailabilityToFrontend);
 }
 
+// Asumimos que frontend 'Availability' tiene 'hours'
 export async function updateAvailability(id: string, availability: Partial<Availability>): Promise<Availability> {
-  return fetchAPI<Availability>(`/availability/${id}`, {
-    method: "PUT",
-    body: JSON.stringify(availability),
-  })
+  // Mapeamos al DTO que espera el backend
+  const apiDto: ApiUpdateAvailabilityDto = {
+    hoursAvailable: availability.hours || 0
+  };
+  
+  const updatedApiAvail = await fetchAPI<ApiAvailability>(`/Availability/${id}`, { // Ruta actualizada
+    method: "PUT",
+    body: JSON.stringify(apiDto),
+  });
+  return mapApiAvailabilityToFrontend(updatedApiAvail);
 }
 
+// Asumimos que frontend 'Availability' tiene 'teamMemberId' (string), 'date' (Date), 'hours' (number)
 export async function createAvailability(availability: Omit<Availability, "id" | "createdAt">): Promise<Availability> {
-source_references: [
- {
-  "contentFetchId": "thiagososaarganaraz/eclipse-tracking/eclipse-tracking-1.1-fix-calendar-hours/components.json",
-  "fileMimeType": "application/json",
-  "fileName": "thiagososaarganaraz/eclipse-tracking/eclipse-tracking-1.1-fix-calendar-hours/components.json"
- }
-]
-  return fetchAPI<Availability>("/availability", {
-    method: "POST",
-    body: JSON.stringify(availability),
-  })
+  // Mapeamos al DTO que espera el backend
+  const apiDto: ApiCreateAvailabilityDto = {
+    userId: parseInt(availability.teamMemberId),
+    date: formatISO(availability.date, { representation: 'date' }), // Enviar solo 'YYYY-MM-DD'
+    hoursAvailable: availability.hours
+  };
+  
+  const createdApiAvail = await fetchAPI<ApiAvailability>("/Availability", { // Ruta actualizada
+    method: "POST",
+    body: JSON.stringify(apiDto),
+  });
+  return mapApiAvailabilityToFrontend(createdApiAvail);
 }
 
-// Billing and Budget API endpoints
+
 // Budgets API
 export async function getBudgets(teamId?: string): Promise<Budget[]> {
-  const queryParams = new URLSearchParams()
-  if (teamId) queryParams.append("teamId", teamId)
+  const queryParams = new URLSearchParams()
+  if (teamId) queryParams.append("teamId", teamId) // El param 'teamId' coincide
 
-  const queryString = queryParams.toString()
-  const endpoint = `/budgets${queryString ? `?${queryString}` : ""}`
+  const queryString = queryParams.toString()
+  const endpoint = `/Budgets${queryString ? `?${queryString}` : ""}` // Ruta actualizada
 
-  return fetchAPI<Budget[]>(endpoint)
+  const apiBudgets = await fetchAPI<ApiBudget[]>(endpoint);
+  return apiBudgets.map(mapApiBudgetToFrontend);
 }
 
 export async function getBudget(id: string): Promise<Budget> {
-  return fetchAPI<Budget>(`/budgets/${id}`)
+  const apiBudget = await fetchAPI<ApiBudget>(`/Budgets/${id}`); // Ruta actualizada
+  return mapApiBudgetToFrontend(apiBudget);
 }
 
 export async function createBudget(budget: Omit<Budget, "id" | "createdAt" | "status">): Promise<Budget> {
-  return fetchAPI<Budget>("/budgets", {
-    method: "POST",
-    body: JSON.stringify(budget),
-  })
+  // Mapeamos al DTO que espera el backend
+  const apiDto: ApiCreateBudgetDto = {
+    name: budget.name,
+    teamId: budget.teamId ? parseInt(budget.teamId) : null,
+    projectId: budget.projectId ? parseInt(budget.projectId) : null,
+    amount: budget.amount,
+    startDate: formatISO(budget.startDate),
+    endDate: formatISO(budget.endDate)
+  };
+  
+  const createdApiBudget = await fetchAPI<ApiBudget>("/Budgets", { // Ruta actualizada
+    method: "POST",
+    body: JSON.stringify(apiDto),
+  });
+  return mapApiBudgetToFrontend(createdApiBudget);
 }
 
 export async function updateBudget(id: string, budget: Partial<Budget>): Promise<Budget> {
-  return fetchAPI<Budget>(`/budgets/${id}`, {
-    method: "PUT",
-    body: JSON.stringify(budget),
-  })
+  // Mapeamos al DTO que espera el backend
+  const apiDto: ApiUpdateBudgetDto = {
+    name: budget.name || "",
+    teamId: budget.teamId ? parseInt(budget.teamId) : null,
+    projectId: budget.projectId ? parseInt(budget.projectId) : null,
+    amount: budget.amount || 0,
+    status: budget.status || "Active",
+    startDate: formatISO(budget.startDate || new Date()),
+    endDate: formatISO(budget.endDate || new Date())
+  };
+  
+  const updatedApiBudget = await fetchAPI<ApiBudget>(`/Budgets/${id}`, { // Ruta actualizada
+    method: "PUT",
+    body: JSON.stringify(apiDto),
+  });
+  return mapApiBudgetToFrontend(updatedApiBudget);
 }
 
 export async function deleteBudget(id: string): Promise<void> {
-img_alt: "Diagram illustrating the structure of a JSON Web Token (JWT), showing the Header, Payload, and Signature components separated by dots."
-  return fetchAPI<void>(`/budgets/${id}`, {
-    method: "DELETE",
-  })
+  return fetchAPI<void>(`/Budgets/${id}`, { // Ruta actualizada
+    method: "DELETE",
+  });
 }
-
-// Invoices API
-// export async function getInvoices(teamId?: string): Promise<Invoice[]> {
-//   const queryParams = new URLSearchParams()
-//   if (teamId) queryParams.append("teamId", teamId)
-
-//   const queryString = queryParams.toString()
-//   const endpoint = `/invoices${queryString ? `?${queryString}` : ""}
-// `s Hw5S..."`) y guarda ese *hash* en la columna `PasswordHash`.
-// * **Autenticación:** Cuando el usuario inicia sesión, ingresa `"123456"`, tú tomas ese valor, lo *hasheas* y lo comparas con el *hash* guardado en la base de datos. Si coinciden, la contraseña es correcta.
-
-// ### Cómo solucionarlo
-
-// Tienes que sincronizar tu base de datos con tu modelo de C#. Como te mencioné en la respuesta anterior, la forma recomendada es usar **EF Core Migrations**:
-
-// **Paso 1: Crear la Migración**
-// ```bash
-// dotnet ef migrations add AddUserPasswordHash
