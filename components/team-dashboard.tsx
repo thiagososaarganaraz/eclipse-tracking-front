@@ -56,48 +56,53 @@ export function TeamDashboard({
             <p className="text-gray-500">No teams yet. Create one to get started.</p>
           </div>
         ) : (
-          teams.map((team) => (
-            <div
-              key={team.id}
-              onClick={() => onSelectTeam(team)}
-              className="toggl-card hover:shadow-md cursor-pointer group"
-            >
-              <div className="flex items-start justify-between mb-4">
-                <div>
-                  <h3 className="font-semibold text-lg text-gray-900 group-hover:text-accent transition">
-                    {team.name}
-                  </h3>
-                  {team.description && <p className="text-sm text-gray-600 mt-1 line-clamp-2">{team.description}</p>}
-                </div>
-                <button className="p-1 hover:bg-gray-100 rounded-md group-hover:opacity-100 transition">
-                  <MoreVertical className="h-4 w-4 text-gray-500" />
-                </button>
-              </div>
+          teams.map((team) => {
+            
+            const members = team.members ?? [];
 
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Users className="h-4 w-4 text-gray-500" />
-                  <span className="text-sm text-gray-600">{team.members.length} members</span>
+            return (
+              <div
+                key={team.id}
+                onClick={() => onSelectTeam(team)}
+                className="toggl-card hover:shadow-md cursor-pointer group"
+              >
+                <div className="flex items-start justify-between mb-4">
+                  <div>
+                    <h3 className="font-semibold text-lg text-gray-900 group-hover:text-accent transition">
+                      {team.name}
+                    </h3>
+                    {team.description && <p className="text-sm text-gray-600 mt-1 line-clamp-2">{team.description}</p>}
+                  </div>
+                  <button className="p-1 hover:bg-gray-100 rounded-md group-hover:opacity-100 transition">
+                    <MoreVertical className="h-4 w-4 text-gray-500" />
+                  </button>
                 </div>
-                <div className="flex -space-x-2">
-                  {team.members.slice(0, 3).map((member) => (
-                    <div
-                      key={member.id}
-                      className="h-6 w-6 rounded-full bg-accent text-white text-xs flex items-center justify-center font-semibold border border-white"
-                      title={member.name}
-                    >
-                      {member.name.charAt(0).toUpperCase()}
-                    </div>
-                  ))}
-                  {team.members.length > 3 && (
-                    <div className="h-6 w-6 rounded-full bg-gray-300 text-gray-700 text-xs flex items-center justify-center font-semibold border border-white">
-                      +{team.members.length - 3}
-                    </div>
-                  )}
+
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Users className="h-4 w-4 text-gray-500" />
+                    <span className="text-sm text-gray-600">{members.length} members</span>
+                  </div>
+                  <div className="flex -space-x-2">
+                    {members.slice(0, 3).map((member) => (
+                      <div
+                        key={member.id}
+                        className="h-6 w-6 rounded-full bg-accent text-white text-xs flex items-center justify-center font-semibold border border-white"
+                        title={member.name}
+                      >
+                        {member.name.charAt(0).toUpperCase()}
+                      </div>
+                    ))}
+                    {members.length > 3 && (
+                      <div className="h-6 w-6 rounded-full bg-gray-300 text-gray-700 text-xs flex items-center justify-center font-semibold border border-white">
+                        +{members.length - 3}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
-          ))
+            )
+          })
         )}
       </div>
     </div>
