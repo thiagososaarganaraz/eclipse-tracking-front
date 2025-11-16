@@ -1,7 +1,7 @@
 "use client"
 import { Users, Plus, MoreVertical } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import type { Team } from "@/types"
+import type { Team, TeamMember } from "@/types"
 
 interface TeamDashboardProps {
   teams: Team[]
@@ -57,14 +57,13 @@ export function TeamDashboard({
           </div>
         ) : (
           teams.map((team) => {
-            
             const members = team.members ?? [];
 
             return (
               <div
                 key={team.id}
                 onClick={() => onSelectTeam(team)}
-                className="toggl-card hover:shadow-md cursor-pointer group"
+                className="toggl-card hover:shadow-md cursor-pointer group p-4"
               >
                 <div className="flex items-start justify-between mb-4">
                   <div>

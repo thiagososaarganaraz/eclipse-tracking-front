@@ -10,13 +10,15 @@ interface AvailabilityCalendarProps {
   team: Team
   availability: Availability[]
   isLoading: boolean
-  onUpdateAvailability: (memberId: string, date: Date, status: string) => void
+  onUpdateAvailability: (memberId: string, date: Date, hours: number) => void // Cambiado a hours: number
 }
 
-const statusColors = {
-  available: "bg-green-100 text-green-800 border-green-300",
-  busy: "bg-orange-100 text-orange-800 border-orange-300",
-  "out-of-office": "bg-red-100 text-red-800 border-red-300",
+// Cambiamos a colores basados en horas disponibles
+const getHoursColor = (hours: number) => {
+  if (hours >= 8) return "bg-green-100 text-green-800 border-green-300"
+  if (hours >= 4) return "bg-orange-100 text-orange-800 border-orange-300"
+  if (hours > 0) return "bg-red-100 text-red-800 border-red-300"
+  return "bg-gray-100 text-gray-800 border-gray-300"
 }
 
 export function TeamAvailabilityCalendar({
@@ -39,6 +41,18 @@ export function TeamAvailabilityCalendar({
     return availability.find(
       (a) => a.teamMemberId === memberId && format(new Date(a.date), "yyyy-MM-dd") === format(date, "yyyy-MM-dd"),
     )
+  }
+
+  const getNextHours = (currentHours: number): number => {
+    const options = [0, 2, 4, 6, 8]
+    const currentIndex = options.indexOf(currentHours)
+    return options[(currentIndex + 1) % options.length]
+  }
+
+  const formatHoursDisplay = (hours: number): string => {
+    if (hours === 0) return "Out"
+    if (hours === 8) return "Full Day"
+    return `${hours}h`
   }
 
   return (
@@ -77,10 +91,10 @@ export function TeamAvailabilityCalendar({
           <div>
             {isLoading ? (
               <div className="p-6 text-center text-gray-500">Loading availability...</div>
-            ) : team.members.length === 0 ? (
+            ) : team.members?.length === 0 ? (
               <div className="p-6 text-center text-gray-500">No team members</div>
             ) : (
-              team.members.map((member) => (
+              team.members?.map((member) => (
                 <div
                   key={member.id}
                   className="grid gap-0 border-b border-gray-200"
@@ -92,6 +106,8 @@ export function TeamAvailabilityCalendar({
                   </div>
                   {weekDays.map((day) => {
                     const avail = getAvailabilityForMember(member.id, day)
+                    const currentHours = avail?.hours || 0
+                    
                     return (
                       <div
                         key={day.toISOString()}
@@ -99,23 +115,12 @@ export function TeamAvailabilityCalendar({
                       >
                         <button
                           onClick={() => {
-                            const nextStatus = {
-                              available: "busy",
-                              busy: "out-of-office",
-                              "out-of-office": "available",
-                            }[(avail?.status as string) || "available"]
-                            onUpdateAvailability(member.id, day, nextStatus)
+                            const nextHours = getNextHours(currentHours)
+                            onUpdateAvailability(member.id, day, nextHours)
                           }}
-                          className={`px-2 py-1 text-xs font-medium rounded border-2 transition ${
-                            statusColors[(avail?.status as keyof typeof statusColors) || "available"]
-                          }`}
+                          className={`px-2 py-1 text-xs font-medium rounded border-2 transition ${getHoursColor(currentHours)}`}
                         >
-                          {avail?.status
-                            ? avail.status
-                                .split("-")
-                                .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-                                .join(" ")
-                            : "Available"}
+                          {formatHoursDisplay(currentHours)}
                         </button>
                       </div>
                     )
@@ -124,6 +129,26 @@ export function TeamAvailabilityCalendar({
               ))
             )}
           </div>
+        </div>
+      </div>
+
+      {/* Legend */}
+      <div className="flex justify-center gap-4 text-xs">
+        <div className="flex items-center gap-1">
+          <div className="w-3 h-3 rounded-full bg-green-100 border border-green-300"></div>
+          <span>Full Day (8h)</span>
+        </div>
+        <div className="flex items-center gap-1">
+          <div className="w-3 h-3 rounded-full bg-orange-100 border border-orange-300"></div>
+          <span>Half Day (4-6h)</span>
+        </div>
+        <div className="flex items-center gap-1">
+          <div className="w-3 h-3 rounded-full bg-red-100 border border-red-300"></div>
+          <span>Limited (2h)</span>
+        </div>
+        <div className="flex items-center gap-1">
+          <div className="w-3 h-3 rounded-full bg-gray-100 border border-gray-300"></div>
+          <span>Out (0h)</span>
         </div>
       </div>
     </div>
