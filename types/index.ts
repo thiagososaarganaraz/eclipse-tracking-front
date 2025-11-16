@@ -13,10 +13,10 @@ export type TimeEntry = {
 export type Project = {
   id: string
   name: string
-  color: string
   billable: boolean
   createdAt: Date
   updatedAt: Date
+  color: string
 }
 
 // --- (INICIO) MODIFICACIONES ---

@@ -41,6 +41,7 @@ export function CalendarGrid({
 }: CalendarGridProps) {
   // Helper function to get project by ID
   const getProjectById = (id: string) => {
+    console.log(projects);
     return projects.find((project) => project.id === id) || projects[0]
   }
 
@@ -190,41 +191,41 @@ export function CalendarGrid({
               .filter((entry) => {
                 // Validate dates before comparison
                 if (
-                  !(entry.startTime instanceof Date) ||
-                  isNaN(entry.startTime.getTime()) ||
+                  !(entry?.startTime instanceof Date) ||
+                  isNaN(entry?.startTime.getTime()) ||
                   dayIndex >= weekDays.length ||
                   !(weekDays[dayIndex] instanceof Date)
                 ) {
                   return false
                 }
                 try {
-                  return isSameDay(entry.startTime, weekDays[dayIndex])
+                  return isSameDay(entry?.startTime, weekDays[dayIndex])
                 } catch (error) {
                   console.error("Error comparing dates:", error)
                   return false
                 }
               })
               .map((entry, i) => {
-                const project = getProjectById(entry.projectId)
+                const project = getProjectById(entry?.projectId)
 
                 // Validate dates before calculating style
                 if (
-                  !(entry.startTime instanceof Date) ||
-                  isNaN(entry.startTime.getTime()) ||
-                  !(entry.endTime instanceof Date) ||
-                  isNaN(entry.endTime.getTime())
+                  !(entry?.startTime instanceof Date) ||
+                  isNaN(entry?.startTime.getTime()) ||
+                  !(entry?.endTime instanceof Date) ||
+                  isNaN(entry?.endTime.getTime())
                 ) {
                   return null // Skip invalid entries
                 }
 
-                const entryStyle = calculateEntryStyle(entry.startTime, entry.endTime, dayIndex)
+                const entryStyle = calculateEntryStyle(entry?.startTime, entry?.endTime, dayIndex)
                 const isEditable = canEditEntry(entry)
 
                 return (
                   <div
                     key={i}
                     className={cn(
-                      "absolute rounded-md p-2 text-white text-xs shadow-sm time-entry",
+                      "absolute rounded-md p-2 text-red text-xs shadow-sm time-entry",
                       isEditable ? "cursor-pointer" : "cursor-not-allowed opacity-80",
                     )}
                     style={{
@@ -234,9 +235,9 @@ export function CalendarGrid({
                     onClick={() => isEditable && onEditEntry(entry)}
                   >
                     <div className="font-medium">{project?.name || "Unknown Project"}</div>
-                    <div className="mt-1 text-white/90">{entry.description || "No description"}</div>
+                    <div className="mt-1 text-white/90">{entry?.description || "No description"}</div>
                     <div className="mt-1 text-white/80 text-[10px]">
-                      {format(entry.startTime, "h:mm a")} - {format(entry.endTime, "h:mm a")}
+                      {format(entry?.startTime, "h:mm a")} - {format(entry?.endTime, "h:mm a")}
                     </div>
                   </div>
                 )

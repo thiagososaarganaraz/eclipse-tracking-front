@@ -12,6 +12,14 @@ interface RecentEntriesProps {
   onEditEntry: (entry: TimeEntry) => void
 }
 
+// Función helper para formateo seguro
+const safeFormat = (date: any, formatStr: string): string => {
+  if (!date || !(date instanceof Date) || isNaN(date.getTime())) {
+    return 'Invalid date';
+  }
+  return format(date, formatStr);
+};
+
 export function RecentEntries({ timeEntries, projects, isAuthenticated, isLoading, onEditEntry }: RecentEntriesProps) {
   // Helper function to get project by ID
   const getProjectById = (id: string) => {
@@ -30,14 +38,14 @@ export function RecentEntries({ timeEntries, projects, isAuthenticated, isLoadin
         <div className="space-y-2">
           {timeEntries.length > 0 ? (
             timeEntries.slice(0, 5).map((entry) => {
-              const project = getProjectById(entry.projectId)
-              const duration = differenceInMinutes(entry.endTime, entry.startTime)
+              const project = getProjectById(entry?.projectId)
+              const duration = differenceInMinutes(entry?.endTime, entry?.startTime)
               const hours = Math.floor(duration / 60)
               const minutes = duration % 60
 
               return (
                 <div
-                  key={entry.id}
+                  key={entry?.id}
                   className="p-2 bg-white rounded-md border border-gray-100 hover:border-gray-300 cursor-pointer"
                   onClick={() => onEditEntry(entry)}
                 >
@@ -48,10 +56,10 @@ export function RecentEntries({ timeEntries, projects, isAuthenticated, isLoadin
                     ></div>
                     <span className="text-sm font-medium text-gray-800">{project?.name || "Unknown Project"}</span>
                   </div>
-                  <div className="text-xs text-gray-500 mb-1">{entry.description || "No description"}</div>
+                  <div className="text-xs text-gray-500 mb-1">{entry?.description || "No description"}</div>
                   <div className="flex justify-between items-center">
                     <div className="text-xs text-gray-400">
-                      {format(entry.startTime, "h:mm a")} - {format(entry.endTime, "h:mm a")}
+                      {safeFormat(entry?.startTime, "h:mm a")} - {safeFormat(entry?.endTime, "h:mm a")}
                     </div>
                     <div className="text-xs font-medium text-gray-700">
                       {hours > 0 ? `${hours}h ` : ""}
