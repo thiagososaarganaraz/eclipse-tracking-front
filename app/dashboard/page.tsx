@@ -1,3 +1,4 @@
+// app/dashboard/page.tsx - Este es tu código actual completo
 "use client"
 
 import { useState, useEffect, useRef, useCallback } from "react"
@@ -11,7 +12,6 @@ import { LoginModal } from "@/components/login-modal"
 import { useAuth } from "@/lib/auth"
 import { getTimeEntries, createTimeEntry, updateTimeEntry, deleteTimeEntry, getProjects, createProject } from "@/lib/api"
 import type { TimeEntry, Project } from "@/types"
-import { useRouter } from "next/navigation"
 
 // ===== CONSTANTS AND TYPES =====
 const TIME_SLOTS = Array.from({ length: 24 }, (_, i) => i)
@@ -146,7 +146,7 @@ const useCalendarSelection = () => {
 }
 
 // ===== MAIN COMPONENT =====
-export default function Home() {
+export default function Dashboard() {
   const [isLoaded, setIsLoaded] = useState(false)
   const [currentDate, setCurrentDate] = useState(new Date())
   const [timeEntries, setTimeEntries] = useState<TimeEntry[]>([])
@@ -162,14 +162,13 @@ export default function Home() {
     description: "",
     startTime: new Date(),
     endTime: new Date(),
-    billable: true // Agregar billable con valor por defecto
+    billable: true
   })
 
   const { isAuthenticated, user } = useAuth()
   const { weekDays } = useWeekDays(currentDate)
   const { isTracking, elapsedTime, startTracking, stopTracking } = useTimeTracking()
   const { isSelecting, selectionStart, selectionEnd, startSelection, updateSelection, endSelection } = useCalendarSelection()
-  const router = useRouter()
 
   // ===== DATA MANAGEMENT =====
   const fetchData = useCallback(async () => {
@@ -208,12 +207,6 @@ export default function Home() {
 
   // ===== EFFECTS =====
   useEffect(() => {
-    if (isAuthenticated) {
-      router.push("/dashboard")
-    }
-  }, [isAuthenticated, router])
-
-  useEffect(() => {
     setIsLoaded(true)
     setCurrentDate(new Date())
   }, [])
@@ -221,12 +214,6 @@ export default function Home() {
   useEffect(() => {
     fetchData()
   }, [fetchData])
-
-  // ===== CHECK AUTH =====
-
-  if (isAuthenticated) {
-    return null // O un loading spinner
-  }
 
   // ===== DATE NAVIGATION =====
   const handlePreviousWeek = () => setCurrentDate(prev => addDays(prev, -7))
@@ -339,21 +326,19 @@ export default function Home() {
           startTime: newEntry.startTime,
           endTime: newEntry.endTime,
           description: newEntry.description || "",
-          billable: newEntry.billable ?? true // Agregar billable con valor por defecto
+          billable: newEntry.billable ?? true
         })
 
-        // CORREGIDO: Filtrar posibles valores undefined
         setTimeEntries(prev => prev.map(entry => 
           entry.id === selectedEntry.id ? updatedEntry : entry
         ).filter((entry): entry is TimeEntry => entry !== undefined))
       } else {
-        // CORREGIDO: Incluir todas las propiedades requeridas
         const createdEntry = await createTimeEntry({
           projectId: newEntry.projectId,
           startTime: newEntry.startTime,
           endTime: newEntry.endTime,
           description: newEntry.description || "",
-          billable: newEntry.billable ?? true // Agregar billable con valor por defecto
+          billable: newEntry.billable ?? true
         })
 
         setTimeEntries(prev => [...prev, createdEntry])
@@ -400,7 +385,7 @@ export default function Home() {
       startTime: entry.startTime,
       endTime: entry.endTime,
       description: entry.description,
-      billable: entry.billable // Incluir billable
+      billable: entry.billable
     })
     setShowModal(true)
   }

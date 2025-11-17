@@ -14,7 +14,8 @@ import {
   FolderOpen,
   Clock,
   Building,
-  FileText
+  FileText,
+  Menu
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -147,8 +148,8 @@ export function MainNavigation({ isAuthenticated }: MainNavigationProps) {
           className="gap-2 text-gray-700 hover:text-accent hover:bg-gray-50"
           onClick={togglePanel}
         >
-          <Calendar className="h-5 w-5" />
-          <span className="hidden sm:inline">Menu</span>
+          <Menu className="h-5 w-5" />
+          {/* <span className="hidden sm:inline">Menu</span> */}
         </Button>
 
         {/* Panel Lateral */}
@@ -158,7 +159,7 @@ export function MainNavigation({ isAuthenticated }: MainNavigationProps) {
         )}>
           {/* Header del Panel */}
           <div className="flex items-center justify-between p-4 border-b border-gray-200">
-            <h2 className="text-lg font-semibold text-gray-900">Navigation</h2>
+            <h2 className="text-lg font-semibold text-gray-900">Eclipse Tracking</h2>
             <Button
               variant="ghost"
               size="sm"

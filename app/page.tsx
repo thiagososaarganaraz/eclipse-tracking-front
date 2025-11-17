@@ -17,6 +17,8 @@ export default function HomePage() {
     if (isAuthenticated) {
       router.push("/dashboard")
     }
+    console.log(isAuthenticated);
+    router.push("/")
   }, [isAuthenticated, router])
 
   if (isAuthenticated) {

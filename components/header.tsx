@@ -29,14 +29,7 @@ export function Header() {
 
       <div className="flex items-center gap-4">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-          <input
-            type="text"
-            placeholder="Search"
-            className="rounded-full bg-gray-100 pl-10 pr-4 py-2 text-gray-800 placeholder:text-gray-400 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-toggl-red/30"
-          />
         </div>
-        <Settings className="h-6 w-6 text-gray-500" />
         <UserMenu />
       </div>
     </header>

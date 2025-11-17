@@ -12,12 +12,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { LogOut, Settings, User } from "lucide-react"
+import { LogOut } from "lucide-react"
 
 export function UserMenu() {
   const [showLoginModal, setShowLoginModal] = useState(false)
   const { user, isAuthenticated, logout } = useAuth()
-
   const handleLogin = () => {
     setShowLoginModal(true)
   }
@@ -41,27 +40,16 @@ export function UserMenu() {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" className="relative h-10 w-10 rounded-full">
-            {user?.avatar ? (
-              <img src={user.avatar || "/placeholder.svg"} alt={user.name} className="h-10 w-10 rounded-full" />
-            ) : (
+          <Button variant="outline" className="relative h-10 w-10 rounded-full bg-accent p-0 overflow-hidden">
+            {(
               <div className="h-10 w-10 rounded-full bg-accent flex items-center justify-center text-white font-bold">
-                {user?.name?.charAt(0) || "U"}
+                {user?.name?.charAt(0) || user?.name?.charAt(0) || "U"}
               </div>
             )}
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>My Account</DropdownMenuLabel>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem>
-            <User className="mr-2 h-4 w-4" />
-            <span>Profile</span>
-          </DropdownMenuItem>
-          <DropdownMenuItem>
-            <Settings className="mr-2 h-4 w-4" />
-            <span>Settings</span>
-          </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={handleLogout}>
             <LogOut className="mr-2 h-4 w-4" />

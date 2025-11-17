@@ -233,8 +233,8 @@ export function CalendarGrid({
                     }}
                     onClick={() => isEditable && onEditEntry(entry)}
                   >
-                    <div className="font-medium">{project?.name || "Unknown Project"}</div>
-                    <div className="mt-1 text-white/90">{entry?.description || "No description"}</div>
+                    <div className="font-large text-white font-bold">{project?.name || "Unknown Project"}</div>
+                    <div className="mt-1 text-white/75">{entry?.description || "No description"}</div>
                     <div className="mt-1 text-white/80 text-[10px]">
                       {format(entry?.startTime, "h:mm a")} - {format(entry?.endTime, "h:mm a")}
                     </div>
