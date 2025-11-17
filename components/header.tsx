@@ -4,9 +4,11 @@ import { Search, Settings, Menu } from "lucide-react"
 import { UserMenu } from "@/components/user-menu"
 import { MainNavigation } from "@/components/main-navigation"
 import { useAuth } from "@/lib/auth"
+import { useRouter } from "next/navigation"
 
 export function Header() {
   const { isAuthenticated } = useAuth()
+  const router = useRouter()
 
   return (
     <header
@@ -15,7 +17,12 @@ export function Header() {
     >
       <div className="flex items-center gap-4">
         <MainNavigation isAuthenticated={isAuthenticated} />
-        <span className="text-2xl font-bold text-toggl-red">Eclipse Tracking</span>
+        <span 
+          onClick={() => router.push(isAuthenticated ? "/dashboard" : "/")}
+          className="text-2xl font-bold text-toggl-red cursor-pointer"
+        >
+          Eclipse Tracking
+        </span>
         <div className="ml-4">
         </div>
       </div>
