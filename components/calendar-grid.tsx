@@ -41,7 +41,6 @@ export function CalendarGrid({
 }: CalendarGridProps) {
   // Helper function to get project by ID
   const getProjectById = (id: string) => {
-    console.log(projects);
     return projects.find((project) => project.id === id) || projects[0]
   }
 
@@ -62,12 +61,9 @@ export function CalendarGrid({
     const startHour = startTime.getHours() + startTime.getMinutes() / 60
     const endHour = endTime.getHours() + endTime.getMinutes() / 60
 
-    // Ya no se ajusta, porque la grilla empieza en 0
-    const adjustedStartHour = startHour
-    const adjustedEndHour = endHour
-
-    const top = adjustedStartHour * 80 // 80px per hour
-    const height = (adjustedEndHour - adjustedStartHour) * 80
+    // CORREGIDO: Usar las horas reales sin ajuste
+    const top = startHour * 80 // 80px per hour
+    const height = (endHour - startHour) * 80
 
     return {
       top: `${top}px`,
@@ -77,12 +73,30 @@ export function CalendarGrid({
     }
   }
 
+  // Helper function to create date from day and hour selection
+  const createDateFromSelection = (dayIndex: number, hourIndex: number): Date => {
+    if (dayIndex >= weekDays.length) return new Date()
+    
+    const baseDate = new Date(weekDays[dayIndex])
+    // CORREGIDO: Usar el hourIndex directamente sin offset
+    baseDate.setHours(hourIndex, 0, 0, 0)
+    return baseDate
+  }
+
   // Helper function to check if an entry can be edited (not older than 24 hours)
   const canEditEntry = (entry: TimeEntry) => {
     const now = new Date()
     const entryDate = new Date(entry.createdAt)
     const hoursDiff = Math.abs(now.getTime() - entryDate.getTime()) / 36e5 // Convert ms to hours
     return hoursDiff <= 24
+  }
+
+  // CORREGIDO: Función para formatear hora en etiquetas
+  const formatTimeLabel = (hour: number): string => {
+    const ampm = hour < 12 ? "AM" : "PM"
+    let displayHour = hour % 12
+    if (displayHour === 0) displayHour = 12
+    return `${displayHour.toString().padStart(2, '0')}:00 ${ampm}`
   }
 
   if (!isAuthenticated) {
@@ -146,34 +160,19 @@ export function CalendarGrid({
 
       {/* Time Grid */}
       <div className="grid grid-cols-8">
-      {/* Time Labels */}
+        {/* Time Labels */}
         <div className="text-gray-500">
-          {timeSlots.map((time, i) => {
-            // 'time' es un número de 0 a 23
-
-            // 1. Determinar AM o PM
-            const ampm = time < 12 ? "AM" : "PM";
-
-            // 2. Convertir la hora a formato 12h
-            let hour = time % 12;
-            if (hour === 0) hour = 12; // 0 (medianoche) y 12 (mediodía) se muestran como 12
-
-            // 3. Agregar el '0' inicial (ej: 9 -> "09")
-            const formattedHour = hour.toString().padStart(2, '0');
-
-            return (
-              <div key={i} className="h-20 border-b border-gray-100 pr-2 text-right text-xs">
-                {/* 4. Unir todo */}
-                {`${formattedHour}:00 ${ampm}`}
-              </div>
-            );
-          })}
+          {timeSlots.map((hour, i) => (
+            <div key={i} className="h-20 border-b border-gray-100 pr-2 text-right text-xs">
+              {formatTimeLabel(hour)}
+            </div>
+          ))}
         </div>
 
         {/* Days Columns */}
         {Array.from({ length: 7 }).map((_, dayIndex) => (
           <div key={dayIndex} className="border-l border-gray-200 relative">
-            {timeSlots.map((_, hourIndex) => (
+            {timeSlots.map((hour, hourIndex) => (
               <div
                 key={hourIndex}
                 className={cn(
