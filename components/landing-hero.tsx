@@ -10,6 +10,14 @@ interface LandingHeroProps {
 export function LandingHero({ onOpenLogin }: LandingHeroProps) {
   const { loginWithGoogle } = useAuth()
 
+  const handleGoogleLogin = async () => {
+    try {
+      await loginWithGoogle()
+    } catch (error) {
+      console.error("Error en login con Google:", error)
+    }
+  }
+
   return (
     <section className="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 px-4">
       <div className="max-w-7xl mx-auto text-center">
@@ -25,6 +33,12 @@ export function LandingHero({ onOpenLogin }: LandingHeroProps) {
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-12">
             <Button 
               onClick={onOpenLogin}
+              className="px-8 py-3 text-lg font-semibold bg-toggl-red hover:bg-toggl-red/90 text-grey/90"
+            >
+              Comenzar Gratis
+            </Button>
+            <Button 
+              onClick={handleGoogleLogin}
               variant="outline" 
               className="px-8 py-3 text-lg font-semibold border-2"
             >
@@ -46,6 +60,7 @@ export function LandingHero({ onOpenLogin }: LandingHeroProps) {
                   fill="#EA4335"
                 />
               </svg>
+              Continuar con Google
             </Button>
           </div>
         </div>

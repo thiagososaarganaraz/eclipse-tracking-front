@@ -20,13 +20,6 @@ type AuthState = {
   isLoading: boolean
   error: string | null
   login: (email: string, password: string) => Promise<void>
-  register: (userData: {
-    userName: string
-    email: string
-    password: string
-    firstName?: string
-    lastName?: string
-  }) => Promise<void>
   loginWithGoogle: () => Promise<void>
   logout: () => void
   resetPassword: (email: string) => Promise<void>
@@ -45,62 +38,22 @@ export const useAuth = create<AuthState>()(
       login: async (email: string, password: string) => {
         set({ isLoading: true, error: null })
         try {
-          // Usar la API real - tu backend espera "username"
-          const authResponse = await apiLogin({
-            username: email, // Usar el email como username
-            password
-          })
-
-          // Mapear la respuesta del backend a tu User type
-          const user: User = {
-            id: authResponse.id.toString(),
-            name: authResponse.firstName && authResponse.lastName 
-              ? `${authResponse.firstName} ${authResponse.lastName}`
-              : authResponse.userName,
-            userName: authResponse.userName,
-            email: authResponse.email,
-            firstName: authResponse.firstName,
-            lastName: authResponse.lastName,
-            token: authResponse.token,
-            expiresAt: authResponse.expiresAt
+          // Simular llamada a API con delay
+          await new Promise(resolve => setTimeout(resolve, 1500))
+          
+          // Usuario de demo - acepta cualquier email/password
+          const demoUser: User = {
+            id: "1",
+            userName: email,
+            name: email.split('@')[0], // Usar parte del email como nombre
+            email: email,
+            avatar: "/placeholder.svg?height=40&width=40",
+            token: "demo-token-" + Date.now(),
+            expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString() // 7 días
           }
 
           set({ 
-            user, 
-            isAuthenticated: true, 
-            isLoading: false,
-            error: null 
-          })
-        } catch (error) {
-          const errorMessage = error instanceof Error ? error.message : "An unknown error occurred"
-          set({
-            error: errorMessage,
-            isLoading: false,
-          })
-          throw error
-        }
-      },
-
-      register: async (userData) => {
-        set({ isLoading: true, error: null })
-        try {
-          const authResponse = await apiRegister(userData)
-
-          const user: User = {
-            id: authResponse.id.toString(),
-            name: authResponse.firstName && authResponse.lastName 
-              ? `${authResponse.firstName} ${authResponse.lastName}`
-              : authResponse.userName,
-            userName: authResponse.userName,
-            email: authResponse.email,
-            firstName: authResponse.firstName,
-            lastName: authResponse.lastName,
-            token: authResponse.token,
-            expiresAt: authResponse.expiresAt
-          }
-
-          set({ 
-            user, 
+            user: demoUser, 
             isAuthenticated: true, 
             isLoading: false,
             error: null 
@@ -118,10 +71,26 @@ export const useAuth = create<AuthState>()(
       loginWithGoogle: async () => {
         set({ isLoading: true, error: null })
         try {
-          // Redirigir al backend de Google OAuth
-          // Asegúrate de tener esta ruta configurada en tu backend
-          const googleAuthUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/Auth/google`
-          window.location.href = googleAuthUrl
+          // Simular proceso de OAuth de Google
+          await new Promise(resolve => setTimeout(resolve, 2000))
+          
+          // Usuario demo de Google
+          const demoUser: User = {
+            id: "google-1",
+            userName: "Invitado",
+            name: "Usuario Demo",
+            email: "demo@example.com",
+            avatar: "/placeholder.svg?height=40&width=40",
+            token: "google-demo-token-" + Date.now(),
+            expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()
+          }
+
+          set({ 
+            user: demoUser, 
+            isAuthenticated: true, 
+            isLoading: false,
+            error: null 
+          })
         } catch (error) {
           const errorMessage = error instanceof Error ? error.message : "An unknown error occurred"
           set({
@@ -132,23 +101,19 @@ export const useAuth = create<AuthState>()(
       },
 
       logout: () => {
-        // Limpiar el estado local
         set({ 
           user: null, 
           isAuthenticated: false,
           error: null,
           isLoading: false
         })
-        // Opcional: llamar al endpoint de logout del backend si lo tienes
-        // logout()
       },
 
       resetPassword: async (email: string) => {
         set({ isLoading: true, error: null })
         try {
-          // Implementar cuando tengas el endpoint en el backend
-          // await apiRequest('post', '/api/Auth/forgot-password', { email })
-          await new Promise(resolve => setTimeout(resolve, 1000)) // Simular
+          // Simular envío de email
+          await new Promise(resolve => setTimeout(resolve, 1000))
           set({ isLoading: false })
         } catch (error) {
           const errorMessage = error instanceof Error ? error.message : "An unknown error occurred"
