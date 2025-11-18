@@ -1,10 +1,11 @@
 import { formatISO, differenceInHours, parseISO } from "date-fns"
 import axios, { AxiosInstance, AxiosResponse, AxiosError } from "axios"
 import type { TimeEntry, Project, Team, TeamMember, Availability, Budget } from "@/types"
+import { useAuth } from "./auth"
 
 // ===== CONFIGURACIÓN CENTRALIZADA =====
 const API_CONFIG = {
-  BASE_URL: "http://localhost:50308/api",
+  BASE_URL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:50308/api",
   TIMEOUT: 10000,
   RETRY_ATTEMPTS: 3,
   RETRY_DELAY: 1000,
@@ -36,13 +37,21 @@ const createApiClient = (): AxiosInstance => {
   })
 
   // Interceptor para agregar token automáticamente
-  client.interceptors.request.use((config) => {
-    const token = localStorage.getItem("jwtToken")
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`
+  client.interceptors.request.use(
+    (config) => {
+      const authState = useAuth.getState()
+      const token = authState.user?.token
+      
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`
+      }
+      
+      return config
+    },
+    (error) => {
+      return Promise.reject(error)
     }
-    return config
-  })
+  )
 
   // Interceptor para manejar respuestas y errores
   client.interceptors.response.use(
@@ -312,9 +321,17 @@ const apiRequest = async <T>(
     })
     return response.data
   } catch (error) {
+    if (axios.isAxiosError(error)) {
+      const message = error.response?.data?.message || 
+                     error.message || 
+                     ERROR_MESSAGES.DEFAULT
+      throw new Error(message)
+    }
+    
     if (error instanceof Error) {
       throw error
     }
+    
     throw new Error(ERROR_MESSAGES.DEFAULT)
   }
 }
@@ -351,6 +368,8 @@ export const login = (credentials: LoginDto): Promise<AuthResponseDto> =>
 export const register = (userInfo: CreateUserDto): Promise<AuthResponseDto> =>
   apiRequest<AuthResponseDto>('post', '/Auth/register', userInfo)
 
+export const logout = (): Promise<void> =>
+  apiRequest<void>('post', '/api/Auth/logout')
 // ===== API DE USUARIOS =====
 export const getUsers = (): Promise<ApiUser[]> =>
   apiRequest<ApiUser[]>('get', '/Users')

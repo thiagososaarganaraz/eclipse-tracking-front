@@ -13,10 +13,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { LogOut } from "lucide-react"
+import { useRouter } from "next/navigation"
 
 export function UserMenu() {
   const [showLoginModal, setShowLoginModal] = useState(false)
   const { user, isAuthenticated, logout } = useAuth()
+  const router = useRouter()
+
   const handleLogin = () => {
     setShowLoginModal(true)
   }
@@ -26,14 +29,7 @@ export function UserMenu() {
   }
 
   if (!isAuthenticated) {
-    return (
-      <>
-        <Button onClick={handleLogin} className="bg-accent hover:bg-accent/90">
-          Login
-        </Button>
-        <LoginModal isOpen={showLoginModal} onClose={() => setShowLoginModal(false)} />
-      </>
-    )
+    router.push("/")
   }
 
   return (

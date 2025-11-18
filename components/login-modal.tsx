@@ -2,7 +2,7 @@
 
 import type React from "react"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -50,6 +50,15 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
     setShowForgotPassword(false)
     setResetSent(false)
   }
+
+  useEffect(() => {
+  if (isOpen) {
+    // Limpiar errores y campos cuando se abre el modal
+    setEmail("")
+    setPassword("")
+    // clearError() // Si agregas esta función al store
+  }
+}, [isOpen])
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>

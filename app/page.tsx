@@ -5,20 +5,21 @@ import { LandingHero } from "@/components/landing-hero"
 import { FeaturesSection } from "@/components/features-section"
 import { PricingSection } from "@/components/pricing-section"
 import { Footer } from "@/components/footer"
+import { LoginModal } from "@/components/login-modal" // Asegúrate de importar el modal
 import { useAuth } from "@/lib/auth"
-import { useEffect } from "react"
+import { useEffect, useState } from "react" // Agrega useState
 import { useRouter } from "next/navigation"
 
 export default function HomePage() {
   const { isAuthenticated } = useAuth()
   const router = useRouter()
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false) // Estado para el modal
 
   useEffect(() => {
     if (isAuthenticated) {
       router.push("/dashboard")
     }
-    console.log(isAuthenticated);
-    router.push("/")
+
   }, [isAuthenticated, router])
 
   if (isAuthenticated) {
@@ -34,10 +35,16 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen">
-      <LandingHero />
+      {/* Pasa la función para abrir el modal al LandingHero */}
+      <LandingHero onOpenLogin={() => setIsLoginModalOpen(true)} />
       <FeaturesSection />
       <PricingSection />
       <Footer />
+      {/* Modal de login */}
+      <LoginModal 
+        isOpen={isLoginModalOpen} 
+        onClose={() => setIsLoginModalOpen(false)} 
+      />
     </div>
   )
 }

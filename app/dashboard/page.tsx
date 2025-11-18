@@ -12,6 +12,7 @@ import { LoginModal } from "@/components/login-modal"
 import { useAuth } from "@/lib/auth"
 import { getTimeEntries, createTimeEntry, updateTimeEntry, deleteTimeEntry, getProjects, createProject } from "@/lib/api"
 import type { TimeEntry, Project } from "@/types"
+import { useRouter } from "next/navigation"
 
 // ===== CONSTANTS AND TYPES =====
 const TIME_SLOTS = Array.from({ length: 24 }, (_, i) => i)
@@ -164,11 +165,14 @@ export default function Dashboard() {
     endTime: new Date(),
     billable: true
   })
-
+  
+  const router = useRouter()
   const { isAuthenticated, user } = useAuth()
   const { weekDays } = useWeekDays(currentDate)
   const { isTracking, elapsedTime, startTracking, stopTracking } = useTimeTracking()
   const { isSelecting, selectionStart, selectionEnd, startSelection, updateSelection, endSelection } = useCalendarSelection()
+
+  if (!isAuthenticated) { router.push("/") }
 
   // ===== DATA MANAGEMENT =====
   const fetchData = useCallback(async () => {

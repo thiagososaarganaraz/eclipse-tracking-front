@@ -1,30 +1,54 @@
-import { NextResponse } from "next/server"
+// app/api/auth/login/route.ts
+import { NextResponse } from 'next/server'
+
+// Datos de usuarios demo (en producción usarías una base de datos)
+const demoUsers = [
+  {
+    id: "1",
+    email: "demo@example.com",
+    password: "password123", // En producción esto estaría hasheado
+    name: "Demo User",
+    avatar: "/placeholder.svg?height=40&width=40"
+  },
+  {
+    id: "2", 
+    email: "test@example.com",
+    password: "test123",
+    name: "Test User",
+    avatar: "/placeholder.svg?height=40&width=40"
+  }
+]
 
 export async function POST(request: Request) {
   try {
     const { email, password } = await request.json()
 
-    // This is a mock implementation
-    // In a real app, you would validate credentials against your backend
-
+    // Validar que vengan email y password
     if (!email || !password) {
-      return NextResponse.json({ message: "Email and password are required" }, { status: 400 })
+      return NextResponse.json(
+        { message: 'Email and password are required' },
+        { status: 400 }
+      )
     }
 
-    // For demo purposes, accept any valid-looking email/password
-    if (email.includes("@") && password.length >= 6) {
-      // Return a mock user
-      return NextResponse.json({
-        id: "1",
-        name: email.split("@")[0],
-        email,
-        avatar: null,
-      })
+    // Buscar usuario
+    const user = demoUsers.find(u => u.email === email && u.password === password)
+
+    if (!user) {
+      return NextResponse.json(
+        { message: 'Invalid email or password' },
+        { status: 401 }
+      )
     }
 
-    // Simulate authentication failure
-    return NextResponse.json({ message: "Invalid email or password" }, { status: 401 })
+    // Devolver usuario sin el password
+    const { password: _, ...userWithoutPassword } = user
+    return NextResponse.json(userWithoutPassword)
+
   } catch (error) {
-    return NextResponse.json({ message: "An error occurred during login" }, { status: 500 })
+    return NextResponse.json(
+      { message: 'Internal server error' },
+      { status: 500 }
+    )
   }
 }
