@@ -68,8 +68,8 @@ export function MainNavigation({ isAuthenticated }: MainNavigationProps) {
       category: "teams"
     },
     {
-      name: "Budgets",
-      href: "/budgets",
+      name: "Billing",
+      href: "/billing",
       icon: DollarSign,
       description: "Manage project and team budgets",
       category: "billing"
