@@ -10,6 +10,8 @@ const mockTeams: Team[] = [
     members: [
       {
         id: "member-1",
+        teamId: "team-1",
+        userId: "user-1",
         name: "John Doe",
         email: "john@example.com",
         avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=John",
@@ -18,6 +20,8 @@ const mockTeams: Team[] = [
       },
       {
         id: "member-2",
+        teamId: "team-1",
+        userId: "user-2",
         name: "Jane Smith",
         email: "jane@example.com",
         avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=Jane",

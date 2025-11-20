@@ -47,14 +47,14 @@ export function BudgetList({ budgets, isLoading, onAddBudget, onEditBudget, onDe
           </div>
         ) : (
           budgets.map((budget) => {
-            const spentPercentage = Math.min((budget.spent / budget.amount) * 100, 100)
+            const spentPercentage = Math.min(((budget.spent || 0) / budget.amount) * 100, 100)
             return (
               <Card key={budget.id} className="p-6 hover:shadow-md transition">
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex-1">
                     <h3 className="font-semibold text-lg text-gray-900">{budget.name}</h3>
                     <p className="text-sm text-gray-600 mt-1">
-                      {budget.period?.charAt(0).toUpperCase() + budget.period?.slice(1)} Budget
+                      {budget.period ? (budget.period.charAt(0).toUpperCase() + budget.period.slice(1)) : "Monthly"} Budget
                     </p>
                   </div>
                   <Badge
@@ -100,9 +100,9 @@ export function BudgetList({ budgets, isLoading, onAddBudget, onEditBudget, onDe
                 <div className="mb-4 p-3 bg-gray-50 rounded-lg">
                   <p className="text-xs text-gray-600">Remaining</p>
                   <p
-                    className={`text-lg font-bold ${budget.spent > budget.amount ? "text-red-600" : "text-green-600"}`}
+                    className={`text-lg font-bold ${(budget.spent || 0) > budget.amount ? "text-red-600" : "text-green-600"}`}
                   >
-                    ${Math.max(0, budget.amount - budget.spent).toLocaleString()}
+                    ${Math.max(0, budget.amount - (budget.spent || 0)).toLocaleString()}
                   </p>
                 </div>
 

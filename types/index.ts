@@ -53,6 +53,8 @@ export type Team = {
   createdBy: string
 }
 
+export type AvailabilityType = 'full' | 'partial' | 'vacation' | 'sick' | 'training' | 'custom'
+
 export type Availability = {
   id: string
   teamMemberId: string // Esto se mapea desde 'UserId' en el backend
@@ -63,6 +65,8 @@ export type Availability = {
    * (que tiene 'hoursAvailable').
    */
   hours: number
+  type?: AvailabilityType // Tipo de disponibilidad (completa, parcial, etc)
+  notes?: string // Observaciones
   createdAt: Date
 }
 

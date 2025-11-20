@@ -123,12 +123,12 @@ export function BillingDashboard({
                               ? "bg-orange-500"
                               : "bg-green-500"
                         }`}
-                        style={{ width: `${Math.min((budget.spent / budget.amount) * 100, 100)}%` }}
+                        style={{ width: `${Math.min(((budget.spent || 0) / budget.amount) * 100, 100)}%` }}
                       />
                     </div>
                   </div>
                   <p className="text-xs text-gray-600 ml-3 min-w-fit">
-                    ${budget.spent} / ${budget.amount}
+                    ${budget.spent || 0} / ${budget.amount}
                   </p>
                 </div>
               ))}

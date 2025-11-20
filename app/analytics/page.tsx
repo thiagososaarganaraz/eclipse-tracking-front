@@ -115,7 +115,7 @@ export default function AnalyticsPage() {
       return budgetStart <= monthEnd && budgetEnd >= monthStart
     })
 
-    const totalSpent = monthBudgets.reduce((sum, b) => sum + b.spent, 0)
+    const totalSpent = monthBudgets.reduce((sum, b) => sum + (b.spent || 0), 0)
 
     return {
       month: format(date, "MMM"),
@@ -285,7 +285,7 @@ export default function AnalyticsPage() {
                 <div className="toggl-card p-4">
                   <p className="text-sm text-gray-600">Total Spent</p>
                   <p className="text-2xl font-bold text-gray-900 mt-1">
-                    ${monthlyData.reduce((sum, m) => sum + m.spent, 0).toLocaleString()}
+                    ${monthlyData.reduce((sum, m) => sum + (m.spent || 0), 0).toLocaleString()}
                   </p>
                 </div>
                 <div className="toggl-card p-4">

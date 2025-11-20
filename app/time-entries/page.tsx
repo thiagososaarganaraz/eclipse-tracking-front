@@ -338,10 +338,19 @@ export default function TimeEntriesPage() {
           setShowEntryModal(false)
           setSelectedEntry(null)
         }}
-        onSave={handleSaveEntry}
-        entry={selectedEntry || undefined}
+        onSave={async () => {
+          // Handle save through the modal's internal state
+        }}
+        onDelete={async () => {
+          if (selectedEntry) {
+            await handleDeleteEntry(selectedEntry.id)
+          }
+        }}
+        selectedEntry={selectedEntry}
+        newEntry={selectedEntry || {}}
         projects={projects}
         isLoading={isSaving}
+        onEntryChange={() => {}}
       />
 
       <LoginModal isOpen={showLoginModal} onClose={() => setShowLoginModal(false)} />

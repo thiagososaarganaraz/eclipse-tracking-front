@@ -152,6 +152,8 @@ interface ApiUser {
   createdAt: string
 }
 
+export type { ApiUser }
+
 // ===== DTOs =====
 type ApiProjectCreateDto = {
   name: string
@@ -416,13 +418,13 @@ export const createProject = async (project: Omit<Project, "id" | "createdAt" | 
   return mapApiProjectToFrontend(createdApiProject)
 }
 
-export const updateProject = async (id: number, project: Partial<Project>): Promise<void> => {
+export const updateProject = async (id: string, project: Partial<Project>): Promise<void> => {
   const apiProject = mapFrontendProjectToApiCreate(project as Omit<Project, "id" | "createdAt" | "updatedAt">)
-  await apiRequest<void>('put', `/Projects/${id}`, apiProject)
+  await apiRequest<void>('put', `/Projects/${parseInt(id)}`, apiProject)
 }
 
-export const deleteProject = async (id: number): Promise<void> => {
-  await apiRequest<void>('delete', `/Projects/${id}`)
+export const deleteProject = async (id: string): Promise<void> => {
+  await apiRequest<void>('delete', `/Projects/${parseInt(id)}`)
 }
 
 // ===== API DE EQUIPOS =====

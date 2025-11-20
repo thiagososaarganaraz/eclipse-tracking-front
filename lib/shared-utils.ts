@@ -18,7 +18,7 @@ export function calculateTeamBudgetAllocation(
   budgetPerMember: number
 } {
   const totalBudget = budgets.reduce((sum, b) => sum + b.amount, 0)
-  const totalSpent = budgets.reduce((sum, b) => sum + b.spent, 0)
+  const totalSpent = budgets.reduce((sum, b) => sum + (b.spent || 0), 0)
   const budgetPercentage = totalBudget > 0 ? (totalSpent / totalBudget) * 100 : 0
   const budgetPerMember = team.members.length > 0 ? totalBudget / team.members.length : 0
 
@@ -104,7 +104,7 @@ export function calculateMemberCost(
   // Get budgets related to this team member
   const memberBudgets = budgets.filter((b) => b.teamId)
   const allocatedBudget = memberBudgets.reduce((sum, b) => sum + b.amount, 0)
-  const spentAmount = memberBudgets.reduce((sum, b) => sum + b.spent, 0)
+  const spentAmount = memberBudgets.reduce((sum, b) => sum + (b.spent || 0), 0)
 
   // Get invoices that might be related to this member's work
   const memberInvoices = invoices.filter((i) => i.teamId)
@@ -134,7 +134,7 @@ export function generateBudgetAlerts(budgets: Budget[]): Array<{
 }> {
   return budgets
     .map((budget) => {
-      const percentage = (budget.spent / budget.amount) * 100
+      const percentage = ((budget.spent || 0) / budget.amount) * 100
       let severity: "info" | "warning" | "critical" = "info"
       let message = ""
 
@@ -184,7 +184,7 @@ export function exportTeamDataToCSV(team: Team, budgets: Budget[], invoices: Inv
       member.email,
       member.role,
       memberBudgets.reduce((sum, b) => sum + b.amount, 0),
-      memberBudgets.reduce((sum, b) => sum + b.spent, 0),
+      memberBudgets.reduce((sum, b) => sum + (b.spent || 0), 0),
       memberInvoices.length,
       memberInvoices.reduce((sum, i) => sum + i.total, 0),
     ]
