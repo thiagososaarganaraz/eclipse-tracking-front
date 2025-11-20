@@ -1,6 +1,6 @@
 import { formatISO, differenceInHours, parseISO } from "date-fns"
 import axios, { AxiosInstance, AxiosResponse, AxiosError } from "axios"
-import type { TimeEntry, Project, Team, TeamMember, Availability, Budget } from "@/types"
+import type { TimeEntry, Project, Team, TeamMember, Availability, Budget, Invoice, BillingMetrics } from "@/types"
 import { useAuth } from "./auth"
 
 // ===== CONFIGURACIÓN CENTRALIZADA =====
@@ -567,4 +567,42 @@ export const updateBudget = async (id: string, budget: Partial<Budget>): Promise
 
 export const deleteBudget = async (id: string): Promise<void> => {
   await apiRequest<void>('delete', `/Budgets/${id}`)
+}
+
+// ===== API DE INVOICES (Facturas) =====
+export const getInvoices = async (): Promise<Invoice[]> => {
+  // Mock data - reemplazar con endpoint real cuando esté disponible
+  return []
+}
+
+export const deleteInvoice = async (id: string): Promise<void> => {
+  // Mock implementation
+  return Promise.resolve()
+}
+
+// ===== API DE MÉTRICAS DE FACTURACIÓN =====
+export const getBillingMetrics = async (userId: string): Promise<BillingMetrics> => {
+  // Mock data - reemplazar con endpoint real cuando esté disponible
+  try {
+    const budgets = await getBudgets()
+    const totalRevenue = budgets.reduce((sum, b) => sum + b.amount, 0)
+    
+    return {
+      totalRevenue,
+      totalExpenses: Math.round(totalRevenue * 0.3),
+      netProfit: Math.round(totalRevenue * 0.7),
+      invoicesPending: 0,
+      invoicesOverdue: 0,
+      budgetsExceeded: budgets.filter(b => b.status === "Exceeded").length,
+    }
+  } catch (error) {
+    return {
+      totalRevenue: 0,
+      totalExpenses: 0,
+      netProfit: 0,
+      invoicesPending: 0,
+      invoicesOverdue: 0,
+      budgetsExceeded: 0,
+    }
+  }
 }

@@ -11,7 +11,7 @@ export type TimeEntry = {
 }
 
 export type Project = {
-  id: number
+  id: string
   name: string
   billable: boolean
   createdAt: Date

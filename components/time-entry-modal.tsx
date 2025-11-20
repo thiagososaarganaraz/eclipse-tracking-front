@@ -74,7 +74,7 @@ export function TimeEntryModal({
           <div className="grid gap-2">
             <Label htmlFor="project">Project</Label>
             <Select
-              value={newEntry.projectId}
+              value={newEntry?.projectId}
               onValueChange={(value) => onEntryChange({ ...newEntry, projectId: value })}
             >
               <SelectTrigger id="project" className="w-full">
@@ -98,7 +98,7 @@ export function TimeEntryModal({
             <Textarea
               id="description"
               placeholder="What did you work on?"
-              value={newEntry.description || ""}
+              value={newEntry?.description || ""}
               onChange={(e) => onEntryChange({ ...newEntry, description: e.target.value })}
               className="resize-none"
               rows={3}
@@ -113,7 +113,7 @@ export function TimeEntryModal({
                   <PopoverTrigger asChild>
                     <Button variant="outline" className="w-full justify-start text-left font-normal">
                       <CalendarIcon className="mr-2 h-4 w-4" />
-                      {newEntry.startTime ? format(newEntry.startTime, "MMM d, yyyy") : "Select date"}
+                      {newEntry?.startTime ? format(newEntry?.startTime, "MMM d, yyyy") : "Select date"}
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-auto p-0">
@@ -130,8 +130,8 @@ export function TimeEntryModal({
                               onClick={() => {
                                 const newDate = new Date(date)
                                 newDate.setHours(
-                                  newEntry.startTime?.getHours() || new Date().getHours(),
-                                  newEntry.startTime?.getMinutes() || 0,
+                                  newEntry?.startTime?.getHours() || new Date().getHours(),
+                                  newEntry?.startTime?.getMinutes() || 0,
                                   0,
                                   0,
                                 )
@@ -150,12 +150,12 @@ export function TimeEntryModal({
               <Input
                 id="start-time"
                 type="time"
-                value={newEntry.startTime ? formatTimeForInput(newEntry.startTime) : ""}
+                value={newEntry?.startTime ? formatTimeForInput(newEntry?.startTime) : ""}
                 onChange={(e) => {
-                  if (newEntry.startTime) {
+                  if (newEntry?.startTime) {
                     onEntryChange({
                       ...newEntry,
-                      startTime: parseTimeInput(e.target.value, newEntry.startTime),
+                      startTime: parseTimeInput(e.target.value, newEntry?.startTime),
                     })
                   }
                 }}
@@ -169,7 +169,7 @@ export function TimeEntryModal({
                   <PopoverTrigger asChild>
                     <Button variant="outline" className="w-full justify-start text-left font-normal">
                       <CalendarIcon className="mr-2 h-4 w-4" />
-                      {newEntry.endTime ? format(newEntry.endTime, "MMM d, yyyy") : "Select date"}
+                      {newEntry?.endTime ? format(newEntry?.endTime, "MMM d, yyyy") : "Select date"}
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-auto p-0">
@@ -186,8 +186,8 @@ export function TimeEntryModal({
                               onClick={() => {
                                 const newDate = new Date(date)
                                 newDate.setHours(
-                                  newEntry.endTime?.getHours() || new Date().getHours(),
-                                  newEntry.endTime?.getMinutes() || 0,
+                                  newEntry?.endTime?.getHours() || new Date().getHours(),
+                                  newEntry?.endTime?.getMinutes() || 0,
                                   0,
                                   0,
                                 )
@@ -206,12 +206,12 @@ export function TimeEntryModal({
               <Input
                 id="end-time"
                 type="time"
-                value={newEntry.endTime ? formatTimeForInput(newEntry.endTime) : ""}
+                value={newEntry?.endTime ? formatTimeForInput(newEntry?.endTime) : ""}
                 onChange={(e) => {
-                  if (newEntry.endTime) {
+                  if (newEntry?.endTime) {
                     onEntryChange({
                       ...newEntry,
-                      endTime: parseTimeInput(e.target.value, newEntry.endTime),
+                      endTime: parseTimeInput(e.target.value, newEntry?.endTime),
                     })
                   }
                 }}
@@ -219,22 +219,22 @@ export function TimeEntryModal({
             </div>
           </div>
 
-          {newEntry.startTime && newEntry.endTime && (
+          {newEntry?.startTime && newEntry?.endTime && (
             <div className="text-sm text-gray-500">
               Duration: {(() => {
-                if (!newEntry.startTime || !newEntry.endTime) return "0h 0m"
+                if (!newEntry?.startTime || !newEntry?.endTime) return "0h 0m"
 
                 try {
                   if (
-                    !(newEntry.startTime instanceof Date) ||
-                    isNaN(newEntry.startTime.getTime()) ||
-                    !(newEntry.endTime instanceof Date) ||
-                    isNaN(newEntry.endTime.getTime())
+                    !(newEntry?.startTime instanceof Date) ||
+                    isNaN(newEntry?.startTime.getTime()) ||
+                    !(newEntry?.endTime instanceof Date) ||
+                    isNaN(newEntry?.endTime.getTime())
                   ) {
                     return "0h 0m"
                   }
 
-                  const duration = differenceInMinutes(newEntry.endTime, newEntry.startTime)
+                  const duration = differenceInMinutes(newEntry?.endTime, newEntry?.startTime)
                   const hours = Math.floor(duration / 60)
                   const minutes = duration % 60
                   return `${hours > 0 ? `${hours}h ` : ""}${minutes}m`

@@ -54,11 +54,11 @@ export function BudgetList({ budgets, isLoading, onAddBudget, onEditBudget, onDe
                   <div className="flex-1">
                     <h3 className="font-semibold text-lg text-gray-900">{budget.name}</h3>
                     <p className="text-sm text-gray-600 mt-1">
-                      {budget.period.charAt(0).toUpperCase() + budget.period.slice(1)} Budget
+                      {budget.period?.charAt(0).toUpperCase() + budget.period?.slice(1)} Budget
                     </p>
                   </div>
                   <Badge
-                    className={`${statusConfig[budget.status as keyof typeof statusConfig].bg} ${statusConfig[budget.status as keyof typeof statusConfig].text}`}
+                    className={`${statusConfig[budget.status as keyof typeof statusConfig]?.bg} ${statusConfig[budget.status as keyof typeof statusConfig]?.text}`}
                   >
                     {budget.status.charAt(0).toUpperCase() + budget.status.slice(1)}
                   </Badge>
@@ -88,11 +88,11 @@ export function BudgetList({ budgets, isLoading, onAddBudget, onEditBudget, onDe
                 <div className="grid grid-cols-2 gap-2 mb-4">
                   <div>
                     <p className="text-xs text-gray-600">Allocated</p>
-                    <p className="text-lg font-bold text-gray-900">${budget.amount.toLocaleString()}</p>
+                    <p className="text-lg font-bold text-gray-900">${budget.amount?.toLocaleString()}</p>
                   </div>
                   <div>
                     <p className="text-xs text-gray-600">Spent</p>
-                    <p className="text-lg font-bold text-gray-900">${budget.spent.toLocaleString()}</p>
+                    <p className="text-lg font-bold text-gray-900">${budget.spent?.toLocaleString()}</p>
                   </div>
                 </div>
 
