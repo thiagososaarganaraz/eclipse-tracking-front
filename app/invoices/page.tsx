@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react"
 import { Header } from "@/components/header"
 import { LoginModal } from "@/components/login-modal"
+import { AIIndicator } from "@/components/ai-indicator"
 import { InvoiceModal } from "@/components/invoice-modal"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -451,6 +452,7 @@ export default function InvoicesPage() {
       />
 
       <LoginModal isOpen={showLoginModal} onClose={() => setShowLoginModal(false)} />
+      <AIIndicator context="invoices" position="top-right" variant="badge" />
     </div>
   )
 }

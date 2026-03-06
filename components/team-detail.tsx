@@ -52,7 +52,7 @@ export function TeamDetail({
 
           {isLoading ? (
             <p className="text-gray-500">Loading members...</p>
-          ) : team.members.length === 0 ? (
+          ) : !team.members || team.members.length === 0 ? (
             <div className="flex flex-col items-center justify-center gap-4 py-12">
               <Users className="h-12 w-12 text-gray-300" />
               <p className="text-gray-500">No team members yet</p>

@@ -141,3 +141,12 @@ export type BillingMetrics = {
   invoicesOverdue: number
   budgetsExceeded: number
 }
+
+// AI Insights Types
+export type AIInsightsDto = {
+  insights: string[]
+  risks: string[]
+  recommendations: string[]
+  generatedAt: string
+  period: string
+}

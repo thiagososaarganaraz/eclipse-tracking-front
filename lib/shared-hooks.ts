@@ -89,17 +89,17 @@ export function useTeamMemberBilling(teamId?: string) {
     setIsLoading(true)
     setError(null)
     try {
-      const [teamsData, budgetsData, invoicesData] = await Promise.all([getTeams(), getBudgets(tId), getInvoices(tId)])
+      const [teamsData, budgetsData, invoicesData] = await Promise.all([getTeams(), getBudgets(tId), getInvoices()])
 
       const team = teamsData.find((t) => t.id === tId)
       if (team) {
-        const memberBilling = team.members.map((member) => ({
+        const memberBilling = team.members?.map((member) => ({
           teamMemberId: member.id,
           name: member.name,
           email: member.email,
           assignedBudgets: budgetsData.filter((b) => b.teamId === tId || member.id === member.id),
           relatedInvoices: invoicesData.filter((i) => i.teamId === tId || member.id === member.id),
-        }))
+        })) || []
         setTeamMemberBilling(memberBilling)
       }
     } catch (err) {

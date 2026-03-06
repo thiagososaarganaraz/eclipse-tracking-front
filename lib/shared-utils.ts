@@ -20,13 +20,14 @@ export function calculateTeamBudgetAllocation(
   const totalBudget = budgets.reduce((sum, b) => sum + b.amount, 0)
   const totalSpent = budgets.reduce((sum, b) => sum + (b.spent || 0), 0)
   const budgetPercentage = totalBudget > 0 ? (totalSpent / totalBudget) * 100 : 0
-  const budgetPerMember = team.members.length > 0 ? totalBudget / team.members.length : 0
+  const memberCount = team.members?.length || 0
+  const budgetPerMember = memberCount > 0 ? totalBudget / memberCount : 0
 
   return {
     totalBudget,
     totalSpent,
     budgetPercentage,
-    memberCount: team.members.length,
+    memberCount,
     budgetPerMember,
   }
 }
@@ -71,7 +72,7 @@ export function analyzeInvoiceAging(invoices: Invoice[]): {
   invoices.forEach((invoice) => {
     if (invoice.status === "paid") {
       paid.push(invoice)
-    } else if (new Date(invoice.dueDate) < now && invoice.status !== "paid") {
+    } else if (invoice.status === "overdue") {
       overdue.push(invoice)
       const days = Math.floor((now.getTime() - new Date(invoice.dueDate).getTime()) / (1000 * 60 * 60 * 24))
       daysOverdue.set(invoice.id, days)
@@ -141,7 +142,7 @@ export function generateBudgetAlerts(budgets: Budget[]): Array<{
       if (percentage >= 100) {
         severity = "critical"
         message = `Budget "${budget.name}" has exceeded its limit by ${(percentage - 100).toFixed(0)}%`
-      } else if (percentage >= budget.alertThreshold) {
+      } else if ((budget.alertThreshold ?? 80) > 0 && percentage >= (budget.alertThreshold ?? 80)) {
         severity = "warning"
         message = `Budget "${budget.name}" is at ${percentage.toFixed(0)}% of allocated amount`
       } else {
@@ -174,7 +175,7 @@ export function exportTeamDataToCSV(team: Team, budgets: Budget[], invoices: Inv
     "Total Invoiced",
   ]
 
-  const rows = team.members.map((member) => {
+  const rows = (team.members || []).map((member) => {
     const memberBudgets = budgets.filter((b) => b.teamId === team.id)
     const memberInvoices = invoices.filter((i) => i.teamId === team.id)
 

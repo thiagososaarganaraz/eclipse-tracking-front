@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react"
 import { Header } from "@/components/header"
 import { LoginModal } from "@/components/login-modal"
+import { AIIndicator } from "@/components/ai-indicator"
 import { TimeEntryTable } from "@/components/time-entry-table"
 import { TimeEntryModal } from "@/components/time-entry-modal"
 import { Button } from "@/components/ui/button"
@@ -354,6 +355,7 @@ export default function TimeEntriesPage() {
       />
 
       <LoginModal isOpen={showLoginModal} onClose={() => setShowLoginModal(false)} />
+      <AIIndicator context="time-tracking" position="top-right" variant="badge" />
     </div>
   )
 }

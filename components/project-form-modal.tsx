@@ -17,6 +17,9 @@ export function ProjectFormModal({ isOpen, onClose, onSave }: ProjectFormModalPr
   const [newProject, setNewProject] = useState<Omit<Project, "id">>({
     name: "",
     color: "#cf2e2e",
+    billable: false,
+    createdAt: new Date(),
+    updatedAt: new Date(),
   })
 
   const handleSave = () => {
@@ -24,7 +27,7 @@ export function ProjectFormModal({ isOpen, onClose, onSave }: ProjectFormModalPr
       return
     }
     onSave(newProject)
-    setNewProject({ name: "", color: "#cf2e2e" })
+    setNewProject({ name: "", color: "#cf2e2e", billable: false, createdAt: new Date(), updatedAt: new Date() })
   }
 
   return (
