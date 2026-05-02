@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react"
 import { Header } from "@/components/header"
 import { LoginModal } from "@/components/login-modal"
-import { AIIndicator } from "@/components/ai-indicator"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -470,7 +469,6 @@ export default function ProjectsPage() {
       )}
 
       <LoginModal isOpen={showLoginModal} onClose={() => setShowLoginModal(false)} />
-      <AIIndicator context="projects" position="top-right" variant="badge" />
     </div>
   )
 }

@@ -6,7 +6,6 @@ import { BillingDashboard } from "@/components/billing-dashboard"
 import { BudgetList } from "@/components/budget-list"
 import { InvoiceList } from "@/components/invoice-list"
 import { LoginModal } from "@/components/login-modal"
-import { AIIndicator } from "@/components/ai-indicator"
 import { useAuth } from "@/lib/auth"
 import { getBudgets, getInvoices, deleteBudget, deleteInvoice, getBillingMetrics } from "@/lib/api"
 import type { Budget, Invoice, BillingMetrics } from "@/types"
@@ -107,7 +106,6 @@ export default function BillingPage() {
       </main>
 
       <LoginModal isOpen={showLoginModal} onClose={() => setShowLoginModal(false)} />
-      <AIIndicator context="billing" position="top-right" variant="badge" />
     </div>
   )
 }

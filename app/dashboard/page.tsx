@@ -1,4 +1,4 @@
-// app/dashboard/page.tsx - Este es tu código actual completo
+// app/dashboard/page.tsx
 "use client"
 
 import { useState, useEffect, useRef, useCallback } from "react"
@@ -24,13 +24,13 @@ interface CalendarSelection {
 }
 
 // ===== CUSTOM HOOKS =====
+
 const useWeekDays = (currentDate: Date) => {
   const [weekDays, setWeekDays] = useState<Date[]>([])
 
   const updateWeekDays = useCallback((date: Date) => {
     try {
       const validDate = date instanceof Date && !isNaN(date.getTime()) ? date : new Date()
-      
       const start = startOfWeek(validDate, { weekStartsOn: 0 })
       const end = endOfWeek(validDate, { weekStartsOn: 0 })
       
@@ -38,18 +38,15 @@ const useWeekDays = (currentDate: Date) => {
         throw new Error("Invalid date range")
       }
 
-      const days = eachDayOfInterval({ start, end })
-      setWeekDays(days)
+      setWeekDays(eachDayOfInterval({ start, end }))
     } catch (error) {
       console.error("Error updating week days:", error)
-      // Fallback: create current week manually
       const today = new Date()
-      const days = Array.from({ length: 7 }, (_, i) => {
+      setWeekDays(Array.from({ length: 7 }, (_, i) => {
         const day = new Date(today)
         day.setDate(today.getDate() - today.getDay() + i)
         return day
-      })
-      setWeekDays(days)
+      }))
     }
   }, [])
 
@@ -57,7 +54,7 @@ const useWeekDays = (currentDate: Date) => {
     updateWeekDays(currentDate)
   }, [currentDate, updateWeekDays])
 
-  return { weekDays, updateWeekDays }
+  return { weekDays }
 }
 
 const useTimeTracking = () => {
@@ -66,51 +63,44 @@ const useTimeTracking = () => {
   const [elapsedTime, setElapsedTime] = useState("00:00:00")
   const timerRef = useRef<NodeJS.Timeout | null>(null)
 
-  useEffect(() => {
-    if (isTracking && trackingStartTime) {
-      timerRef.current = setInterval(() => {
-        const now = new Date()
-        const diffMs = now.getTime() - trackingStartTime.getTime()
+useEffect(() => {
+    // Si no estamos trackeando, no hacemos nada
+    if (!isTracking || !trackingStartTime) return;
 
-        const hours = Math.floor(diffMs / (1000 * 60 * 60))
-        const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60))
-        const seconds = Math.floor((diffMs % (1000 * 60)) / 1000)
+    const interval = setInterval(() => {
+      const diffMs = new Date().getTime() - trackingStartTime.getTime()
+      const hours = Math.floor(diffMs / (1000 * 60 * 60))
+      const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60))
+      const seconds = Math.floor((diffMs % (1000 * 60)) / 1000)
 
-        setElapsedTime(
-          `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`
-        )
-      }, 1000)
+      setElapsedTime(
+        `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`
+      )
+    }, 1000)
 
-      return () => {
-        if (timerRef.current) {
-          clearInterval(timerRef.current)
-        }
-      }
-    }
-  }, [isTracking, trackingStartTime])
+    // Guardamos en la ref por si acaso, aunque con la variable local basta
+    timerRef.current = interval;
+
+    // Limpieza: Siempre devolvemos una función clara que no retorne null
+    return () => {
+      clearInterval(interval);
+      timerRef.current = null;
+    };
+  }, [isTracking, trackingStartTime]);
 
   const startTracking = useCallback(() => {
-    const now = new Date()
-    setTrackingStartTime(now)
+    setTrackingStartTime(new Date())
     setIsTracking(true)
     setElapsedTime("00:00:00")
   }, [])
 
   const stopTracking = useCallback(() => {
     setIsTracking(false)
-    if (timerRef.current) {
-      clearInterval(timerRef.current)
-    }
+    if (timerRef.current) clearInterval(timerRef.current)
     return trackingStartTime
   }, [trackingStartTime])
 
-  return {
-    isTracking,
-    elapsedTime,
-    trackingStartTime,
-    startTracking,
-    stopTracking
-  }
+  return { isTracking, elapsedTime, startTracking, stopTracking }
 }
 
 const useCalendarSelection = () => {
@@ -136,88 +126,150 @@ const useCalendarSelection = () => {
     setSelectionEnd(null)
   }, [])
 
-  return {
-    isSelecting,
-    selectionStart,
-    selectionEnd,
-    startSelection,
-    updateSelection,
-    endSelection
-  }
+  return { isSelecting, selectionStart, selectionEnd, startSelection, updateSelection, endSelection }
 }
 
-// ===== MAIN COMPONENT =====
-export default function Dashboard() {
-  const [isLoaded, setIsLoaded] = useState(false)
-  const [currentDate, setCurrentDate] = useState(new Date())
+// Hook modularizado para separar la lógica de la API (Fetching, Updating, Deleting)
+const useTimeTrackerData = (isAuthenticated: boolean, userId: string | undefined, weekDays: Date[]) => {
   const [timeEntries, setTimeEntries] = useState<TimeEntry[]>([])
   const [projects, setProjects] = useState<Project[]>([])
   const [isLoadingData, setIsLoadingData] = useState(false)
-  const [dataError, setDataError] = useState<string | null>(null)
-  const [showLoginModal, setShowLoginModal] = useState(false)
-  const [showModal, setShowModal] = useState(false)
-  const [showProjectModal, setShowProjectModal] = useState(false)
-  const [selectedEntry, setSelectedEntry] = useState<TimeEntry | null>(null)
-  const [newEntry, setNewEntry] = useState<Partial<TimeEntry>>({
-    projectId: "",
-    description: "",
-    startTime: new Date(),
-    endTime: new Date(),
-    billable: true
-  })
-  
-  const router = useRouter()
-  const { isAuthenticated, user } = useAuth()
-  const { weekDays } = useWeekDays(currentDate)
-  const { isTracking, elapsedTime, startTracking, stopTracking } = useTimeTracking()
-  const { isSelecting, selectionStart, selectionEnd, startSelection, updateSelection, endSelection } = useCalendarSelection()
 
-  if (!isAuthenticated) { router.push("/") }
-
-  // ===== DATA MANAGEMENT =====
   const fetchData = useCallback(async () => {
     if (!isAuthenticated || weekDays.length === 0) return
 
     setIsLoadingData(true)
-    setDataError(null)
-
     try {
       const start = format(weekDays[0], "yyyy-MM-dd")
       const end = format(weekDays[6], "yyyy-MM-dd")
 
       const [entriesData, projectsData] = await Promise.all([
-        getTimeEntries({
-          desde: start,
-          hasta: end,
-          person: user?.id,
-        }),
+        getTimeEntries({ desde: start, hasta: end, person: userId }),
         getProjects(),
       ])
 
       setTimeEntries(entriesData)
       setProjects(projectsData)
-
-      // Set default project if none selected
-      if (projectsData.length > 0 && !newEntry.projectId) {
-        setNewEntry(prev => ({ ...prev, projectId: projectsData[0].id }))
-      }
     } catch (error) {
       console.error("Error fetching data:", error)
-      setDataError("Failed to load data. Please try again.")
     } finally {
       setIsLoadingData(false)
     }
-  }, [isAuthenticated, weekDays, user?.id, newEntry.projectId])
-
-  // ===== EFFECTS =====
-  useEffect(() => {
-    setIsLoaded(true)
-    setCurrentDate(new Date())
-  }, [])
+  }, [isAuthenticated, weekDays, userId])
 
   useEffect(() => {
     fetchData()
   }, [fetchData])
+
+// Dentro de useTimeTrackerData...
+
+const saveEntry = async (newEntry: Partial<TimeEntry>, selectedEntryId?: string) => {
+  if (!newEntry.startTime || !newEntry.endTime || !newEntry.projectId) return false
+
+  setIsLoadingData(true)
+  try {
+    const payload = {
+      projectId: newEntry.projectId,
+      startTime: new Date(newEntry.startTime),
+      endTime: new Date(newEntry.endTime),
+      description: newEntry.description || "",
+      billable: newEntry.billable ?? true
+    }
+
+    if (selectedEntryId) {
+      // Si la función es void, simplemente esperamos a que termine.
+      // Si algo sale mal, el catch se encargará del error.
+      const updatedEntry = await updateTimeEntry(selectedEntryId, payload);
+      
+      setTimeEntries(prev => 
+        prev.map(entry => {
+          if (entry.id === selectedEntryId) {
+            // Combinamos los datos antiguos con los nuevos para 
+            // asegurar que tenemos un objeto TimeEntry completo.
+            return { ...entry, ...payload } as TimeEntry;
+          }
+          return entry;
+        })
+      );
+    } else {
+      const createdEntry = await createTimeEntry(payload);
+      // Si createTimeEntry también es void, podrías necesitar una lógica similar,
+      // pero usualmente la creación sí debería retornar el objeto con su ID.
+      if (createdEntry) {
+        setTimeEntries(prev => [...prev, createdEntry as TimeEntry]);
+      }
+    }
+    return true
+  } catch (error) {
+    console.error("Error saving time entry:", error)
+    return false
+  } finally {
+    setIsLoadingData(false)
+  }
+}
+
+  const deleteEntry = async (id: string) => {
+    setIsLoadingData(true)
+    try {
+      await deleteTimeEntry(id)
+      setTimeEntries(prev => prev.filter(entry => entry.id !== id))
+      return true
+    } catch (error) {
+      console.error("Error deleting time entry:", error)
+      return false
+    } finally {
+      setIsLoadingData(false)
+    }
+  }
+
+  const addProject = async (projectData: Omit<Project, "id">) => {
+    if (projectData.name.trim() === "") return false
+    try {
+      const newProject = await createProject(projectData)
+      setProjects(prev => [...prev, newProject])
+      return true
+    } catch (error) {
+      console.error("Error creating project:", error)
+      return false
+    }
+  }
+
+  return { timeEntries, projects, isLoadingData, saveEntry, deleteEntry, addProject }
+}
+
+// ===== MAIN COMPONENT =====
+export default function Dashboard() {
+  const router = useRouter()
+  const { isAuthenticated, user } = useAuth()
+  
+  // States locales de la vista
+  const [currentDate, setCurrentDate] = useState(new Date())
+  const [showLoginModal, setShowLoginModal] = useState(false)
+  const [showModal, setShowModal] = useState(false)
+  const [showProjectModal, setShowProjectModal] = useState(false)
+  
+  const [selectedEntry, setSelectedEntry] = useState<TimeEntry | null>(null)
+  const [newEntry, setNewEntry] = useState<Partial<TimeEntry>>({
+    projectId: "", description: "", startTime: new Date(), endTime: new Date(), billable: true
+  })
+
+  // Custom Hooks
+  const { weekDays } = useWeekDays(currentDate)
+  const { isTracking, elapsedTime, startTracking, stopTracking } = useTimeTracking()
+  const { isSelecting, selectionStart, selectionEnd, startSelection, updateSelection, endSelection } = useCalendarSelection()
+  const { timeEntries, projects, isLoadingData, saveEntry, deleteEntry, addProject } = useTimeTrackerData(isAuthenticated, user?.id, weekDays)
+
+  // Redirect de seguridad
+  useEffect(() => {
+    if (!isAuthenticated) router.push("/")
+  }, [isAuthenticated, router])
+
+  // Asignar proyecto por defecto si no hay uno seleccionado al cargar los proyectos
+  useEffect(() => {
+    if (projects.length > 0 && !newEntry.projectId) {
+      setNewEntry(prev => ({ ...prev, projectId: projects[0].id }))
+    }
+  }, [projects, newEntry.projectId])
 
   // ===== DATE NAVIGATION =====
   const handlePreviousWeek = () => setCurrentDate(prev => addDays(prev, -7))
@@ -226,19 +278,15 @@ export default function Dashboard() {
 
   // ===== TIME TRACKING =====
   const toggleTracking = () => {
-    if (!isAuthenticated) {
-      setShowLoginModal(true)
-      return
-    }
+    if (!isAuthenticated) return setShowLoginModal(true)
 
     if (isTracking) {
       const startTime = stopTracking()
       if (startTime) {
-        const now = new Date()
         setNewEntry({
           projectId: projects[0]?.id || "",
-          startTime: startTime,
-          endTime: now,
+          startTime,
+          endTime: new Date(),
           description: "",
           billable: true
         })
@@ -251,34 +299,22 @@ export default function Dashboard() {
 
   // ===== CALENDAR SELECTION =====
   const handleCellMouseDown = (day: number, hour: number) => {
-    if (!isAuthenticated) {
-      setShowLoginModal(true)
-      return
-    }
+    if (!isAuthenticated) return setShowLoginModal(true)
     startSelection(day, hour)
-  }
-
-  const handleCellMouseMove = (day: number, hour: number) => {
-    updateSelection(day, hour)
   }
 
   const handleCellMouseUp = () => {
     if (!isAuthenticated || !isSelecting || !selectionStart || !selectionEnd || weekDays.length === 0) {
-      endSelection()
-      return
+      return endSelection()
     }
 
     try {
       const startDayIndex = Math.min(Math.max(selectionStart.day, 0), weekDays.length - 1)
       const endDayIndex = Math.min(Math.max(selectionEnd.day, 0), weekDays.length - 1)
-
       const startDay = weekDays[startDayIndex]
       const endDay = weekDays[endDayIndex]
 
-      if (!(startDay instanceof Date) || !(endDay instanceof Date)) {
-        endSelection()
-        return
-      }
+      if (!(startDay instanceof Date) || !(endDay instanceof Date)) return
 
       const startHour = Math.min(selectionStart.hour, selectionEnd.hour)
       const endHour = Math.max(selectionStart.hour, selectionEnd.hour) + 1
@@ -297,90 +333,37 @@ export default function Dashboard() {
         billable: true
       })
       setShowModal(true)
-    } catch (error) {
-      console.error("Error creating time entry from selection:", error)
     } finally {
       endSelection()
     }
   }
 
-  // ===== MODAL MANAGEMENT =====
-  const handleCloseModal = () => {
+  // ===== MODAL ACTIONS =====
+  const resetAndCloseModal = () => {
     setShowModal(false)
     setSelectedEntry(null)
     setNewEntry({
-      projectId: projects[0]?.id || "",
-      description: "",
-      startTime: new Date(),
-      endTime: new Date(),
+      projectId: projects[0]?.id || "", description: "", startTime: new Date(), endTime: new Date(), billable: true
     })
   }
 
   const handleSaveEntry = async () => {
-    if (!newEntry.startTime || !newEntry.endTime || !newEntry.projectId) {
-      return
-    }
-
-    try {
-      setIsLoadingData(true)
-
-      if (selectedEntry) {
-        const updatedEntry = await updateTimeEntry(selectedEntry.id, {
-          projectId: newEntry.projectId,
-          startTime: newEntry.startTime,
-          endTime: newEntry.endTime,
-          description: newEntry.description || "",
-          billable: newEntry.billable ?? true
-        })
-
-        setTimeEntries(prev => prev.map(entry => 
-          entry.id === selectedEntry.id ? updatedEntry : entry
-        ).filter((entry): entry is TimeEntry => entry !== undefined))
-      } else {
-        const createdEntry = await createTimeEntry({
-          projectId: newEntry.projectId,
-          startTime: newEntry.startTime,
-          endTime: newEntry.endTime,
-          description: newEntry.description || "",
-          billable: newEntry.billable ?? true
-        })
-
-        setTimeEntries(prev => [...prev, createdEntry])
-      }
-
-      handleCloseModal()
-    } catch (error) {
-      console.error("Error saving time entry:", error)
-      alert("Failed to save time entry. Please try again.")
-    } finally {
-      setIsLoadingData(false)
-    }
+    const success = await saveEntry(newEntry, selectedEntry?.id)
+    if (success) resetAndCloseModal()
+    else alert("Failed to save time entry. Please try again.")
   }
 
   const handleDeleteEntry = async () => {
     if (!selectedEntry) return
-
-    try {
-      setIsLoadingData(true)
-      await deleteTimeEntry(selectedEntry.id)
-      setTimeEntries(prev => prev.filter(entry => entry.id !== selectedEntry.id))
-      handleCloseModal()
-    } catch (error) {
-      console.error("Error deleting time entry:", error)
-      alert("Failed to delete time entry. Please try again.")
-    } finally {
-      setIsLoadingData(false)
-    }
+    const success = await deleteEntry(selectedEntry.id)
+    if (success) resetAndCloseModal()
+    else alert("Failed to delete time entry. Please try again.")
   }
 
   const handleEditEntry = (entry: TimeEntry) => {
-    const now = new Date()
-    const entryDate = new Date(entry.createdAt)
-    const hoursDiff = differenceInHours(now, entryDate)
-
+    const hoursDiff = differenceInHours(new Date(), new Date(entry.createdAt))
     if (hoursDiff > MAX_EDIT_HOURS) {
-      alert("Entries older than 24 hours cannot be edited.")
-      return
+      return alert("Entries older than 24 hours cannot be edited.")
     }
 
     setSelectedEntry(entry)
@@ -394,18 +377,10 @@ export default function Dashboard() {
     setShowModal(true)
   }
 
-  // ===== PROJECT MANAGEMENT =====
   const handleAddProject = async (projectData: Omit<Project, "id">) => {
-    if (projectData.name.trim() === "") return
-
-    try {
-      const newProject = await createProject(projectData)
-      setProjects(prev => [...prev, newProject])
-      setShowProjectModal(false)
-    } catch (error) {
-      console.error("Error creating project:", error)
-      alert("Failed to create project. Please try again.")
-    }
+    const success = await addProject(projectData)
+    if (success) setShowProjectModal(false)
+    else alert("Failed to create project. Please try again.")
   }
 
   // ===== RENDER =====
@@ -444,7 +419,7 @@ export default function Dashboard() {
           onNextWeek={handleNextWeek}
           onToday={handleToday}
           onCellMouseDown={handleCellMouseDown}
-          onCellMouseMove={handleCellMouseMove}
+          onCellMouseMove={(day, hour) => updateSelection(day, hour)}
           onCellMouseUp={handleCellMouseUp}
           onEditEntry={handleEditEntry}
           onShowLoginModal={() => setShowLoginModal(true)}
@@ -453,7 +428,7 @@ export default function Dashboard() {
 
       <TimeEntryModal
         isOpen={showModal}
-        onClose={handleCloseModal}
+        onClose={resetAndCloseModal}
         onSave={handleSaveEntry}
         onDelete={handleDeleteEntry}
         selectedEntry={selectedEntry}
